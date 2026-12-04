@@ -124,7 +124,6 @@
         ...survey
       });
     } else if (/Gửi Phản Ánh Ẩn Danh/i.test(btnLabel)) {
-      // Leo lên các thẻ cha cho tới khi tìm thấy khung chứa cả ô nhập liệu (input/textarea)
       let card = btn.parentElement;
       while (card && card !== document.body && card.querySelectorAll('input, textarea').length < 2) {
         card = card.parentElement;
@@ -148,3 +147,11 @@
         });
       }
     }
+  });
+
+  window.addEventListener('load', function () {
+    setTimeout(() => {
+      sendPayload({ action: 'init_session', grade: 'THPT' });
+    }, 1000);
+  });
+})();
