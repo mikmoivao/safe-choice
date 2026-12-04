@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="vi" class="antialiased scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="SAFE CHOICE — Nền tảng Giáo dục An toàn Học đường, Nhận diện Nguy cơ & Mô phỏng Tình huống 3D Tương tác dành cho học sinh." />
+  <title>SAFE CHOICE — Nền tảng Giáo dục An toàn Học đường & Mô phỏng 3D</title>
+
+  <!-- Google Fonts with Vietnamese Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            jakarta: ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            herb: {
+              DEFAULT: '#6A8042',
+              600: '#586B35',
+              100: '#EEF3E4',
+              50: '#F6F9F0',
+            },
+            radiate: '#F2793A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Three.js r128 for Interactive 3D School Safety Simulation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --h24-bank: clamp(54px, 7.5vw, 110px);
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      color: #141414;
+      background-color: #6A8042;
+      overflow-x: hidden;
+    }
+
+    .font-jakarta {
+      font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+    }
+
+    .h24-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Neo-Brutalist Core Block Style */
+    .h24-block {
+      border: 3px solid #141414;
+      box-shadow: 5px 5px 0 #141414;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .h24-block:hover {
+      transform: translate(-3px, -4px);
+      box-shadow: 8px 9px 0 #141414;
+    }
+
+    .h24-block:active {
+      transform: translate(1px, 1px);
+      box-shadow: 3px 3px 0 #141414;
+    }
+
+    .h24-panel {
+      border: 3px solid #141414;
+      box-shadow: 6px 6px 0 #141414;
+    }
+
+    /* Split Neo-Brutalist CTA Button */
+    .h24-cta {
+      border: 2.5px solid #141414;
+      box-shadow: 4px 4px 0 var(--cta-shadow, #141414);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .h24-block:hover .h24-cta,
+    .h24-cta:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--cta-shadow, #141414);
+    }
+
+    /* Hero Blinking Caret */
+    @keyframes h24Caret {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .h24-caret {
+      animation: h24Caret 1.05s steps(1) infinite;
+    }
+
+    /* Cloud & Mascot Bobbing */
+    @keyframes h24Cloud {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes h24Bob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    /* Drifting Parallax Cloud Banks */
+    @keyframes h24CloudDriftSlow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-240px); }
+    }
+    @keyframes h24CloudDriftMed {
+      0% { transform: translateX(-240px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes h24CloudDriftFast {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-180px); }
+    }
+
+    .h24-cloud-drift-1 { animation: h24CloudDriftSlow 28s linear infinite alternate; }
+    .h24-cloud-drift-2 { animation: h24CloudDriftMed 20s linear infinite alternate; }
+    .h24-cloud-drift-3 { animation: h24CloudDriftFast 14s linear infinite alternate; }
+
+    /* Flying Pixel Birds */
+    @keyframes h24BirdFly {
+      0% { transform: translateX(-10vw) translateY(0px); }
+      25% { transform: translateX(25vw) translateY(-10px); }
+      50% { transform: translateX(60vw) translateY(4px); }
+      75% { transform: translateX(90vw) translateY(-8px); }
+      100% { transform: translateX(115vw) translateY(0px); }
+    }
+    @keyframes h24BirdFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.35); }
+    }
+    .h24-bird {
+      animation: h24BirdFly linear infinite;
+    }
+    .h24-bird-flap {
+      transform-origin: center;
+      animation: h24BirdFlap 0.42s steps(2) infinite;
+    }
+
+    /* Twinkling Pixel Stars */
+    @keyframes h24Twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.7); }
+    }
+
+    /* Forest Tree Wind Sway */
+    @keyframes h24Kite {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+
+    /* Mascot Bounce on Card Hover */
+    .h24-skill:hover .h24-dino {
+      transform: translateY(-6px) scale(1.06) rotate(-3deg);
+    }
+    .h24-dino {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Modal Backdrop Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-card {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 3D Canvas Styling */
+    #sim-canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+  <!-- ==================== 1. THANH ĐIỀU HƯỚNG CỐ ĐỊNH ==================== -->
+  <nav id="top-navbar" class="fixed top-0 left-0 w-full z-[100] transition-all duration-300 ease-in-out bg-transparent py-4 sm:py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 relative">
+      <!-- Thương hiệu: SAFE CHOICE -->
+      <a href="#top" class="flex items-center gap-2.5 sm:gap-3 font-extrabold text-lg sm:text-2xl tracking-tighter shrink-0 transition-colors text-white group">
+        <div class="relative w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] rounded-xl overflow-hidden shadow-md border-2 border-[#141414] bg-[#FFF8EC] flex items-center justify-center group-hover:-translate-y-0.5 transition-transform">
+          <svg viewBox="0 0 48 48" shape-rendering="crispEdges" class="w-full h-full">
+            <rect width="48" height="48" fill="#6A8042"/>
+            <rect x="4" y="4" width="40" height="40" rx="6" fill="#FFF8EC"/>
+            <rect x="14" y="10" width="20" height="4" fill="#141414"/>
+            <rect x="11" y="14" width="26" height="14" fill="#1FB57E"/>
+            <rect x="14" y="28" width="20" height="6" fill="#1FB57E"/>
+            <rect x="18" y="34" width="12" height="4" fill="#1FB57E"/>
+            <rect x="22" y="38" width="4" height="3" fill="#141414"/>
+            <rect x="17" y="21" width="4" height="4" fill="#FFF8EC"/>
+            <rect x="21" y="25" width="4" height="4" fill="#FFF8EC"/>
+            <rect x="25" y="21" width="4" height="4" fill="#FFF8EC"/>
+            <rect x="29" y="17" width="4" height="4" fill="#FFF8EC"/>
+            <circle cx="11" cy="11" r="2.5" fill="#FF9F0A"/>
+          </svg>
+        </div>
+        <span id="nav-brand-text" class="transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)] leading-none">
+          SAFE <span class="text-[#FFE08A]">CHOICE</span>
+        </span>
+      </a>
+
+      <!-- Các nút điều hướng phân hệ chính (Desktop) -->
+      <div class="hidden lg:flex items-center gap-1.5">
+        <a href="#explore-section" class="nav-pill h-10 px-4 rounded-full flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider transition-all bg-white/30 hover:bg-white/70 backdrop-blur-md text-slate-900 border border-white/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#4F7FF5]"></span>
+          KHÁM PHÁ
+        </a>
+        <a href="#practice-section" class="nav-pill h-10 px-4 rounded-full flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider transition-all bg-white/30 hover:bg-white/70 backdrop-blur-md text-slate-900 border border-white/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#1FB57E]"></span>
+          MÔ PHỎNG 3D
+        </a>
+        <a href="#assessment-section" class="nav-pill h-10 px-4 rounded-full flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider transition-all bg-white/30 hover:bg-white/70 backdrop-blur-md text-slate-900 border border-white/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#FBBD2E]"></span>
+          ĐÁNH GIÁ
+        </a>
+        <a href="#report-section" class="nav-pill h-10 px-4 rounded-full flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider transition-all bg-white/30 hover:bg-white/70 backdrop-blur-md text-slate-900 border border-white/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#F0573A]"></span>
+          BÁO CÁO
+        </a>
+      </div>
+
+      <!-- Phiên học sinh ẩn danh + Nút cổng quản trị -->
+      <div class="flex gap-2 items-center">
+        <!-- Nút Phiên Học Sinh Ẩn Danh -->
+        <div class="relative">
+          <button id="session-btn" type="button" class="nav-pill flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/30 hover:bg-white/70 bg-white/35 transition-all shadow-sm cursor-pointer">
+            <div class="w-7 h-7 rounded-full bg-[#EEF3E4] flex items-center justify-center text-[#586B35] font-bold overflow-hidden flex-shrink-0 border border-[#141414]/30">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              </svg>
+            </div>
+            <div class="flex flex-col items-start leading-none gap-0.5">
+              <span id="nav-session-id" class="h24-mono font-extrabold text-[12px] text-slate-900 tracking-tight">SC-4829K</span>
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <span id="nav-session-grade" class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-800">Ẩn danh · THPT</span>
+              </div>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-900">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <!-- Menu thả xuống Phiên Học Sinh Ẩn Danh -->
+          <div id="session-menu" class="hidden absolute right-0 mt-2 w-72 border-[3px] border-[#141414] bg-[#FFF8EC] p-4 shadow-[6px_6px_0_#141414] text-[#141414] z-50">
+            <div class="flex items-center justify-between border-b-2 border-dashed border-[#141414]/25 pb-2 mb-3">
+              <span class="h24-mono text-xs font-extrabold uppercase">Phiên Học Sinh Ẩn Danh</span>
+              <span class="bg-[#7CC243] border border-[#141414] px-1.5 py-0.5 text-[10px] font-black">KHÔNG CẦN ĐĂNG NHẬP</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-700 leading-relaxed mb-3">
+              Không yêu cầu đăng ký hay thu thập họ tên thật. Toàn bộ kết quả luyện tập được gắn với mã phiên ngẫu nhiên:
+            </p>
+            <div class="bg-white border-2 border-[#141414] p-2.5 mb-3 flex items-center justify-between">
+              <span id="dropdown-session-code" class="h24-mono font-extrabold text-sm text-[#17694A]">SC-4829K</span>
+              <button type="button" onclick="resetStudentSession()" class="text-[11px] font-extrabold bg-[#FFE08A] border border-[#141414] px-2 py-1 hover:bg-[#FF9F0A] cursor-pointer">
+                Tạo mã mới
+              </button>
+            </div>
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">Cấp học hiện tại:</label>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button type="button" onclick="setStudentGrade('THCS')" id="grade-btn-thcs" class="grade-choice border-2 border-[#141414] py-1.5 text-xs font-extrabold bg-white hover:bg-[#EEF3E4] cursor-pointer">
+                Cấp THCS
+              </button>
+              <button type="button" onclick="setStudentGrade('THPT')" id="grade-btn-thpt" class="grade-choice border-2 border-[#141414] py-1.5 text-xs font-extrabold bg-[#FF9F0A] cursor-pointer">
+                Cấp THPT
+              </button>
+            </div>
+            <a href="#report-section" onclick="document.getElementById('session-menu').classList.add('hidden')" class="block w-full text-center bg-[#141414] text-white font-extrabold text-xs py-2.5 border-2 border-[#141414] hover:bg-[#6A8042] transition-colors">
+              Xem Báo Cáo Học Tập Cá Nhân →
+            </a>
+          </div>
+        </div>
+
+        <!-- Nút Cổng Quản Trị Viên -->
+        <button id="open-admin-btn" type="button" title="Cổng Quản Trị Viên Bảo Mật" class="nav-pill h-10 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 whitespace-nowrap text-xs font-extrabold transition-all bg-[#141414] hover:bg-[#2A2622] text-[#FFE08A] border border-[#141414] shadow-sm cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="admin-nav-label" class="hidden sm:inline">Quản trị</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh điều hướng nhanh trên điện thoại -->
+    <div class="lg:hidden max-w-7xl mx-auto px-4 pt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <a href="#explore-section" class="shrink-0 bg-white/85 border-2 border-[#141414] px-2.5 py-1 text-[11px] font-extrabold uppercase">01 Khám phá</a>
+      <a href="#practice-section" class="shrink-0 bg-white/85 border-2 border-[#141414] px-2.5 py-1 text-[11px] font-extrabold uppercase">02 Mô phỏng 3D</a>
+      <a href="#assessment-section" class="shrink-0 bg-white/85 border-2 border-[#141414] px-2.5 py-1 text-[11px] font-extrabold uppercase">03 Đánh giá</a>
+      <a href="#report-section" class="shrink-0 bg-[#FFE08A] border-2 border-[#141414] px-2.5 py-1 text-[11px] font-extrabold uppercase">Báo Cáo</a>
+    </div>
+  </nav>
+
+  <!-- ==================== 2. PHẦN MỞ ĐẦU (HERO SECTION) ==================== -->
+  <section id="top" class="w-full min-h-[92vh] sm:min-h-[96vh] flex flex-col justify-between relative overflow-hidden bg-[#6A8042]">
+    <!-- Lưới nền trắng mờ 32px x 32px -->
+    <div class="absolute inset-0 z-0 pointer-events-none" style="background-image:linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px);background-size:32px 32px"></div>
+
+    <!-- Biểu tượng Mặt trời An toàn & Bảng số khẩn cấp (Desktop) -->
+    <div aria-hidden="true" class="hidden lg:flex flex-col items-end gap-4 absolute right-[6%] top-[21%] z-10 pointer-events-none select-none" style="animation: h24Bob 4.5s ease-in-out infinite;">
+      <div class="relative w-56 h-56">
+        <svg viewBox="0 0 120 120" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[6px_6px_0_rgba(20,20,20,0.22)]">
+          <rect x="44" y="8" width="32" height="8" fill="#FFE08A"/>
+          <rect x="28" y="16" width="64" height="8" fill="#FFE08A"/>
+          <rect x="20" y="24" width="80" height="16" fill="#FFD43B"/>
+          <rect x="12" y="40" width="96" height="40" fill="#FFD43B"/>
+          <rect x="20" y="80" width="80" height="16" fill="#FFD43B"/>
+          <rect x="28" y="96" width="64" height="8" fill="#FF9F0A"/>
+          <rect x="44" y="104" width="32" height="8" fill="#FF9F0A"/>
+          <!-- Kính bảo hộ -->
+          <rect x="26" y="48" width="28" height="14" fill="#141414"/>
+          <rect x="66" y="48" width="28" height="14" fill="#141414"/>
+          <rect x="54" y="50" width="12" height="4" fill="#141414"/>
+          <rect x="30" y="51" width="6" height="3" fill="#FFFFFF"/>
+          <rect x="70" y="51" width="6" height="3" fill="#FFFFFF"/>
+          <rect x="48" y="72" width="24" height="4" fill="#141414"/>
+          <rect x="44" y="68" width="4" height="4" fill="#141414"/>
+          <rect x="72" y="68" width="4" height="4" fill="#141414"/>
+        </svg>
+        <div class="absolute -bottom-3 -left-12 border-[3px] border-[#141414] bg-[#FFF8EC] px-3.5 py-2 shadow-[4px_4px_0_#141414] -rotate-3">
+          <span class="h24-mono text-xs font-extrabold text-[#141414]">MÔ PHỎNG TƯƠNG TÁC 3D</span>
+        </div>
+      </div>
+
+      <!-- Thẻ Đường dây khẩn cấp (113 · 114 · 115) -->
+      <div class="border-[3px] border-[#141414] bg-[#FFF8EC] p-3.5 shadow-[5px_5px_0_#141414] rotate-1 w-72">
+        <div class="flex items-center justify-between border-b-2 border-[#141414] pb-1.5 mb-2">
+          <span class="h24-mono text-[11px] font-extrabold uppercase text-[#141414]">Đường dây khẩn cấp VN</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#F0573A]"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-[#4F7FF5] border-2 border-[#141414] p-1.5 text-white">
+            <div class="h24-mono font-black text-base leading-none">113</div>
+            <div class="text-[10px] font-bold mt-1">Công an</div>
+          </div>
+          <div class="bg-[#F0573A] border-2 border-[#141414] p-1.5 text-white">
+            <div class="h24-mono font-black text-base leading-none">114</div>
+            <div class="text-[10px] font-bold mt-1">Cứu hỏa</div>
+          </div>
+          <div class="bg-[#1FB57E] border-2 border-[#141414] p-1.5 text-white">
+            <div class="h24-mono font-black text-base leading-none">115</div>
+            <div class="text-[10px] font-bold mt-1">Cấp cứu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nội dung chính bên trái -->
+    <div class="w-full max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-start justify-start relative z-10 pt-[21vh] md:pt-[23vh] lg:pt-[24vh]">
+      <div class="text-left z-30 w-full max-w-2xl">
+        <div class="flex flex-col items-start mb-3 z-30 relative w-full">
+          <h2 class="font-jakarta text-[28px] md:text-[46px] font-extrabold text-white/90 tracking-tight leading-tight mb-2">
+            Nền tảng
+          </h2>
+          <h1 class="font-jakarta relative inline-block font-extrabold tracking-tight text-white text-[9.5vw] sm:text-5xl md:text-[68px] leading-[1.08] mb-6">
+            <span class="relative z-10">
+              <span class="absolute -top-6 md:-top-8 right-0 block bg-white text-[#586B35] text-[9px] md:text-[11px] font-black px-2.5 py-0.5 rounded-sm tracking-[0.12em] shadow-md uppercase whitespace-nowrap z-20 border border-[#141414]/20">
+                SAFE CHOICE
+              </span>
+              An toàn Học đường<span class="h24-caret inline-block bg-white align-middle w-[3px] md:w-[4px] h-[0.88em] ml-2 md:ml-3 -translate-y-1"></span>
+            </span>
+          </h1>
+          <p class="text-white/95 text-sm sm:text-base md:text-[17px] font-medium leading-relaxed max-w-[540px] mb-6">
+            Nhận diện nguy cơ, thực hành phản xạ ứng phó khẩn cấp trong môi trường lớp học &amp; phòng thí nghiệm 3D tương tác. Hoàn toàn miễn phí, ẩn danh và bám sát quy chuẩn an toàn học đường Việt Nam.
+          </p>
+        </div>
+
+        <!-- Các nút hành động chính -->
+        <div class="flex flex-col gap-4 md:gap-5 w-full sm:w-fit z-30 relative mt-2">
+          <div class="flex flex-col sm:flex-row gap-3 w-full">
+            <a href="#practice-section" class="bg-white hover:bg-[#FFF8EC] text-[#586B35] px-5 sm:px-7 py-3.5 rounded-full font-black text-[13.5px] sm:text-[15px] text-center shadow-2xl shadow-black/20 border-2 border-[#141414] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 group">
+              Trải nghiệm mô phỏng 3D ngay
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transform group-hover:translate-x-1 transition-transform">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#assessment-section" onclick="switchAssessmentTab('pre')" class="bg-[#141414] hover:bg-[#2A2622] text-[#FFE08A] px-5 sm:px-6 py-3.5 rounded-full font-extrabold text-[13.5px] sm:text-[15px] text-center shadow-xl border-2 border-[#141414] transition-all hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+              Khảo sát đầu vào (2 phút)
+            </a>
+          </div>
+
+          <!-- 3 phân hệ chính -->
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+            <span class="basis-full sm:basis-auto text-white/90 text-[13px] md:text-sm font-bold sm:mr-1">3 phân hệ chính:</span>
+            <a href="#explore-section" class="group flex-auto sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-white/50 bg-white/15 px-3.5 py-1.5 text-[13px] font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-[#141414]">
+              <span class="w-2 h-2 rounded-full bg-[#91D5FF]"></span>
+              01. KHÁM PHÁ
+            </a>
+            <a href="#practice-section" class="group flex-auto sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-white/50 bg-white/15 px-3.5 py-1.5 text-[13px] font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-[#141414]">
+              <span class="w-2 h-2 rounded-full bg-[#95DE64]"></span>
+              02. MÔ PHỎNG 3D
+            </a>
+            <a href="#assessment-section" class="group flex-auto sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-white/50 bg-white/15 px-3.5 py-1.5 text-[13px] font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-[#141414]">
+              <span class="w-2 h-2 rounded-full bg-[#FFE08A]"></span>
+              03. ĐÁNH GIÁ
+            </a>
+          </div>
+
+          <!-- Khung dữ liệu + Đường dây nóng trên điện thoại -->
+          <div class="flex flex-wrap items-center gap-2 -mt-1">
+            <button id="verified-source-btn" type="button" class="group inline-flex items-center gap-1.5 rounded-full bg-radiate px-3.5 py-1.5 text-[12px] font-extrabold text-white shadow-md border border-[#141414]/30 transition-all hover:-translate-y-0.5 hover:bg-[#d96a0b] active:scale-95 cursor-pointer">
+              Khung dữ liệu &amp; Quy chuẩn
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform group-hover:translate-x-0.5">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+            <span class="lg:hidden inline-flex items-center gap-2 rounded-full bg-[#FFF8EC] text-[#141414] px-3 py-1.5 text-[11px] font-extrabold border-2 border-[#141414]">
+              Khẩn cấp: <strong class="text-[#4F7FF5]">113</strong> · <strong class="text-[#F0573A]">114</strong> · <strong class="text-[#1FB57E]">115</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-24 sm:h-32 shrink-0"></div>
+  </section>
+
+  <!-- ==================== 3. BẦU TRỜI & MÂY CHUYỂN ĐỘNG ==================== -->
+  <div class="relative -mt-px">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden" style="background:linear-gradient(180deg, #5FB2EA 0%, #8DCBF2 58%, #BFE2F8 100%)">
+      <svg viewBox="0 0 120 54" class="absolute opacity-90" style="left:4%;top:3%;width:clamp(120px,14vw,200px);animation:h24Cloud 4.4s ease-in-out infinite">
+        <rect x="0" y="24" width="120" height="30" rx="13" fill="#D6EAF8"/><rect x="28" y="0" width="46" height="34" rx="16" fill="#FFFFFF"/><rect x="64" y="9" width="38" height="26" rx="12" fill="#FFFFFF"/><rect x="0" y="20" width="120" height="26" rx="12" fill="#FFFFFF"/>
+      </svg>
+      <svg viewBox="0 0 120 54" class="absolute opacity-85 hidden md:block" style="left:60%;top:2%;width:clamp(100px,11vw,165px);animation:h24Cloud 5.1s ease-in-out 0.8s infinite">
+        <rect x="0" y="24" width="120" height="30" rx="13" fill="#D6EAF8"/><rect x="28" y="0" width="46" height="34" rx="16" fill="#FFFFFF"/><rect x="64" y="9" width="38" height="26" rx="12" fill="#FFFFFF"/><rect x="0" y="20" width="120" height="26" rx="12" fill="#FFFFFF"/>
+      </svg>
+      <svg viewBox="0 0 120 54" class="absolute opacity-90" style="right:-2%;top:10%;width:clamp(140px,16vw,230px);animation:h24Cloud 4.8s ease-in-out 1.2s infinite">
+        <rect x="0" y="24" width="120" height="30" rx="13" fill="#D6EAF8"/><rect x="28" y="0" width="46" height="34" rx="16" fill="#FFFFFF"/><rect x="64" y="9" width="38" height="26" rx="12" fill="#FFFFFF"/><rect x="0" y="20" width="120" height="26" rx="12" fill="#FFFFFF"/>
+      </svg>
+      <svg viewBox="0 0 120 54" class="absolute opacity-80" style="left:-3%;top:36%;width:clamp(115px,13vw,190px);animation:h24Cloud 5.5s ease-in-out 0.4s infinite">
+        <rect x="0" y="24" width="120" height="30" rx="13" fill="#D6EAF8"/><rect x="28" y="0" width="46" height="34" rx="16" fill="#FFFFFF"/><rect x="64" y="9" width="38" height="26" rx="12" fill="#FFFFFF"/><rect x="0" y="20" width="120" height="26" rx="12" fill="#FFFFFF"/>
+      </svg>
+      <svg viewBox="0 0 120 54" class="absolute opacity-85" style="right:3%;top:55%;width:clamp(120px,14vw,200px);animation:h24Cloud 5s ease-in-out 1.6s infinite">
+        <rect x="0" y="24" width="120" height="30" rx="13" fill="#D6EAF8"/><rect x="28" y="0" width="46" height="34" rx="16" fill="#FFFFFF"/><rect x="64" y="9" width="38" height="26" rx="12" fill="#FFFFFF"/><rect x="0" y="20" width="120" height="26" rx="12" fill="#FFFFFF"/>
+      </svg>
+
+      <span class="h24-bird absolute left-0 top-[2.5%]" style="animation-duration:34s;animation-delay:-5s">
+        <span class="h24-bird-flap block">
+          <svg viewBox="0 0 40 20" class="w-8 block overflow-visible">
+            <path d="M2 8 Q11 0 20 10 Q29 0 38 8 Q29 5 20 14 Q11 5 2 8 Z" fill="#2A3A55"/>
+          </svg>
+        </span>
+      </span>
+      <span class="h24-bird absolute left-0 top-[3.6%]" style="animation-duration:34s;animation-delay:-6.4s">
+        <span class="h24-bird-flap block">
+          <svg viewBox="0 0 40 20" class="w-6 block overflow-visible">
+            <path d="M2 8 Q11 0 20 10 Q29 0 38 8 Q29 5 20 14 Q11 5 2 8 Z" fill="#2A3A55"/>
+          </svg>
+        </span>
+      </span>
+      <span class="h24-bird absolute left-0 top-[6.8%]" style="animation-duration:46s;animation-delay:-22s">
+        <span class="h24-bird-flap block">
+          <svg viewBox="0 0 40 20" class="w-7 block overflow-visible">
+            <path d="M2 8 Q11 0 20 10 Q29 0 38 8 Q29 5 20 14 Q11 5 2 8 Z" fill="#2A3A55"/>
+          </svg>
+        </span>
+      </span>
+    </div>
+
+    <!-- 3 lớp mây trôi -->
+    <div aria-hidden="true" class="pointer-events-none relative z-[2] -mt-16 sm:-mt-24 h-28 sm:h-40 w-full overflow-hidden">
+      <div class="h24-cloud-drift-1 absolute inset-x-[-260px] bottom-10 h-24">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="w-full h-full">
+          <path d="M0,120 L0,65 Q45,25 95,60 Q145,15 215,55 Q275,20 340,65 Q405,20 480,60 Q540,15 615,58 Q685,20 755,62 Q825,15 900,58 Q975,20 1045,62 Q1115,15 1190,60 Q1260,20 1335,62 Q1390,30 1440,60 L1440,120 Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="h24-cloud-drift-2 absolute inset-x-[-260px] bottom-5 h-20">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none" class="w-full h-full">
+          <path d="M0,110 L0,55 Q55,15 120,52 Q185,10 260,55 Q335,18 410,56 Q485,12 560,54 Q635,15 715,55 Q795,12 875,54 Q950,18 1030,55 Q1110,12 1190,54 Q1270,18 1350,55 Q1400,25 1440,52 L1440,110 Z" fill="#DEF2FC"/>
+        </svg>
+      </div>
+      <div class="h24-cloud-drift-3 absolute inset-x-[-260px] bottom-0 h-16">
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" class="w-full h-full">
+          <defs>
+            <linearGradient id="cloudFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#C0E8FB"/>
+              <stop offset="70%" stop-color="#9AD6F5"/>
+              <stop offset="100%" stop-color="#5FB2EA"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,90 L0,42 Q65,10 135,44 Q210,8 290,45 Q370,12 450,44 Q530,8 615,45 Q700,12 785,44 Q870,8 955,45 Q1040,12 1125,44 Q1210,8 1295,45 Q1375,15 1440,42 L1440,90 Z" fill="url(#cloudFade)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==================== KHỐI NỘI DUNG CHÍNH ==================== -->
+    <main class="relative z-[3] mx-auto flex w-full max-w-[1560px] flex-col items-center gap-[clamp(28px,3.5vw,48px)] px-4 pt-2 sm:px-[clamp(20px,5vw,100px)]">
+      <h2 class="sr-only">5 Nhóm Nguy Cơ An Toàn Học Đường</h2>
+
+      <!-- ==================== 4. 5 THẺ CHUYÊN ĐỀ AN TOÀN HỌC ĐƯỜNG ==================== -->
+      <div class="grid w-full max-w-[1320px] grid-cols-2 gap-x-4 gap-y-5 pt-2 sm:gap-x-6 md:grid-cols-6 lg:grid-cols-5 lg:gap-x-[clamp(18px,2.2vw,34px)]">
+
+        <!-- THẺ 01: CHÁY NỔ & THOÁT HIỂM (#4F7FF5) -->
+        <div class="min-w-0 md:col-span-2 lg:col-span-1">
+          <div onclick="selectExploreCategory('fire')" role="button" tabindex="0" class="h24-block h24-skill group relative flex h-full min-h-[255px] sm:min-h-[290px] flex-col items-start justify-start gap-2.5 px-4 pt-5 pb-20 text-left cursor-pointer" style="background:linear-gradient(180deg, #4F7FF5 0% 58%, #6D95F7 58% 72%, #8BA9F9 72% 86%, #A9BFFB 86% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center opacity-35">
+              <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-6 translate-y-4">
+                <rect x="34" y="28" width="32" height="54" rx="12" fill="#FFFFFF"/>
+                <rect x="44" y="16" width="12" height="12" rx="3" fill="#FFFFFF"/>
+                <path d="M56 20 H76 L82 32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                <path d="M24 22 H44" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#E5ECFE]">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="h24-mono relative z-[1] flex items-center gap-2 whitespace-nowrap text-xs font-bold tracking-[.12em] text-white">
+              <span class="bg-[#141414] px-2.5 py-1 tracking-[.06em]">01</span>PCCC
+            </span>
+            <h3 class="relative z-[1] font-extrabold uppercase tracking-[-.01em] text-white [text-shadow:2px_2px_0_#141414] text-xl sm:text-2xl leading-[1.08]">
+              Cháy nổ &amp; Thoát hiểm
+            </h3>
+            <p class="relative z-[1] text-xs sm:text-[13px] font-semibold leading-[1.5] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              Kỹ năng sử dụng bình chữa cháy CO2/bột, cúi thấp tránh khói độc và thoát nạn theo lối thoát hiểm.
+            </p>
+            <span aria-hidden="true" class="h24-dino pointer-events-none absolute bottom-3 right-3 z-[2] w-16 h-16 sm:w-20 sm:h-20">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[2px_2px_0_#141414]">
+                <rect x="6" y="2" width="6" height="5" fill="#7CC243"/>
+                <rect x="5" y="7" width="6" height="6" fill="#7CC243"/>
+                <rect x="3" y="9" width="2" height="3" fill="#5FA232"/>
+                <rect x="9" y="8" width="2" height="4" fill="#FFE08A"/>
+                <rect x="5" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="9" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="10" y="3" width="1" height="1" fill="#141414"/>
+                <rect x="5" y="1" width="8" height="2" fill="#F0573A"/>
+                <rect x="8" y="0" width="2" height="1" fill="#FFD43B"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- THẺ 02: AN TOÀN ĐIỆN (#1FB57E) -->
+        <div class="min-w-0 md:col-span-2 lg:col-span-1">
+          <div onclick="selectExploreCategory('electric')" role="button" tabindex="0" class="h24-block h24-skill group relative flex h-full min-h-[255px] sm:min-h-[290px] flex-col items-start justify-start gap-2.5 px-4 pt-5 pb-20 text-left cursor-pointer" style="background:linear-gradient(180deg, #1FB57E 0% 58%, #47C295 58% 72%, #6ECFAB 72% 86%, #95DCC2 86% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center opacity-35">
+              <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-6 translate-y-4">
+                <polygon points="56,10 24,54 48,54 40,90 76,44 52,44" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#DFF5EC]">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="h24-mono relative z-[1] flex items-center gap-2 whitespace-nowrap text-xs font-bold tracking-[.12em] text-white">
+              <span class="bg-[#141414] px-2.5 py-1 tracking-[.06em]">02</span>ĐIỆN ÁP
+            </span>
+            <h3 class="relative z-[1] font-extrabold uppercase tracking-[-.01em] text-white [text-shadow:2px_2px_0_#141414] text-xl sm:text-2xl leading-[1.08]">
+              An toàn Điện
+            </h3>
+            <p class="relative z-[1] text-xs sm:text-[13px] font-semibold leading-[1.5] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              Nhận biết ổ cắm quá tải, dây dẫn hở vỏ cách điện và quy tắc ngắt cầu dao trước khi xử lý.
+            </p>
+            <span aria-hidden="true" class="h24-dino pointer-events-none absolute bottom-3 right-3 z-[2] w-16 h-16 sm:w-20 sm:h-20">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[2px_2px_0_#141414]">
+                <rect x="6" y="2" width="6" height="5" fill="#7CC243"/>
+                <rect x="5" y="7" width="6" height="6" fill="#7CC243"/>
+                <rect x="3" y="9" width="2" height="3" fill="#5FA232"/>
+                <rect x="9" y="8" width="2" height="4" fill="#FFE08A"/>
+                <rect x="5" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="9" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="10" y="3" width="1" height="1" fill="#141414"/>
+                <rect x="5" y="1" width="8" height="2" fill="#FFD43B"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- THẺ 03: PHÒNG THÍ NGHIỆM (#FBBD2E) -->
+        <div class="min-w-0 md:col-span-2 lg:col-span-1">
+          <div onclick="selectExploreCategory('lab')" role="button" tabindex="0" class="h24-block h24-skill group relative flex h-full min-h-[255px] sm:min-h-[290px] flex-col items-start justify-start gap-2.5 px-4 pt-5 pb-20 text-left cursor-pointer" style="background:linear-gradient(180deg, #FBBD2E 0% 58%, #FCCA54 58% 72%, #FDD67A 72% 86%, #FEE3A0 86% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center opacity-40">
+              <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-6 translate-y-4">
+                <path d="M40 16 H60 V36 L80 78 A8 8 0 0 1 73 88 H27 A8 8 0 0 1 20 78 L40 36 Z" fill="#FFFFFF"/>
+                <rect x="36" y="12" width="28" height="6" rx="3" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#FFF6DF]">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="h24-mono relative z-[1] flex items-center gap-2 whitespace-nowrap text-xs font-bold tracking-[.12em] text-[#141414]">
+              <span class="bg-[#141414] px-2.5 py-1 tracking-[.06em] text-white">03</span>HÓA CHẤT
+            </span>
+            <h3 class="relative z-[1] font-extrabold uppercase tracking-[-.01em] text-white [text-shadow:2px_2px_0_#141414] text-xl sm:text-2xl leading-[1.08]">
+              Phòng Thí Nghiệm
+            </h3>
+            <p class="relative z-[1] text-xs sm:text-[13px] font-semibold leading-[1.5] text-[#2A2622]">
+              Trang bị kính bảo hộ, nguyên tắc pha loãng axit và quy trình rửa mắt khẩn cấp 15 phút.
+            </p>
+            <span aria-hidden="true" class="h24-dino pointer-events-none absolute bottom-3 right-3 z-[2] w-16 h-16 sm:w-20 sm:h-20">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[2px_2px_0_#141414]">
+                <rect x="6" y="2" width="6" height="5" fill="#7CC243"/>
+                <rect x="5" y="7" width="6" height="6" fill="#7CC243"/>
+                <rect x="3" y="9" width="2" height="3" fill="#5FA232"/>
+                <rect x="9" y="8" width="2" height="4" fill="#FFE08A"/>
+                <rect x="5" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="9" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="8" y="3" width="5" height="2" fill="#4F7FF5"/>
+                <rect x="9" y="3" width="3" height="1" fill="#FFFFFF"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- THẺ 04: THIÊN TAI & SÂN TRƯỜNG (#F0573A) -->
+        <div class="min-w-0 md:col-span-2 lg:col-span-1 md:col-start-2 lg:col-start-auto">
+          <div onclick="selectExploreCategory('campus')" role="button" tabindex="0" class="h24-block h24-skill group relative flex h-full min-h-[255px] sm:min-h-[290px] flex-col items-start justify-start gap-2.5 px-4 pt-5 pb-20 text-left cursor-pointer" style="background:linear-gradient(180deg, #F0573A 0% 58%, #F3755D 58% 72%, #F69381 72% 86%, #F9B2A4 86% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center opacity-35">
+              <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-6 translate-y-4">
+                <rect x="38" y="16" width="24" height="68" rx="6" fill="#FFFFFF"/>
+                <rect x="16" y="38" width="68" height="24" rx="6" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#FDE5E0]">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="h24-mono relative z-[1] flex items-center gap-2 whitespace-nowrap text-xs font-bold tracking-[.12em] text-white">
+              <span class="bg-[#141414] px-2.5 py-1 tracking-[.06em]">04</span>ỨNG PHÓ
+            </span>
+            <h3 class="relative z-[1] font-extrabold uppercase tracking-[-.01em] text-white [text-shadow:2px_2px_0_#141414] text-xl sm:text-2xl leading-[1.08]">
+              Thiên tai &amp; Sân trường
+            </h3>
+            <p class="relative z-[1] text-xs sm:text-[13px] font-semibold leading-[1.5] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              Phòng tránh giông sét, cây xanh gãy đổ mùa mưa bão và sơ cứu chấn thương học đường.
+            </p>
+            <span aria-hidden="true" class="h24-dino pointer-events-none absolute bottom-3 right-3 z-[2] w-16 h-16 sm:w-20 sm:h-20">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[2px_2px_0_#141414]">
+                <rect x="6" y="2" width="6" height="5" fill="#7CC243"/>
+                <rect x="5" y="7" width="6" height="6" fill="#7CC243"/>
+                <rect x="3" y="9" width="2" height="3" fill="#5FA232"/>
+                <rect x="9" y="8" width="2" height="4" fill="#FFE08A"/>
+                <rect x="5" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="9" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="10" y="3" width="1" height="1" fill="#141414"/>
+                <rect x="11" y="7" width="4" height="4" fill="#FFFFFF"/>
+                <rect x="12" y="8" width="2" height="2" fill="#F0573A"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- THẺ 05: AN TOÀN KHÔNG GIAN MẠNG (#9B5DE5) -->
+        <div class="min-w-0 col-span-2 md:col-span-2 lg:col-span-1">
+          <div onclick="selectExploreCategory('cyber')" role="button" tabindex="0" class="h24-block h24-skill group relative flex h-full min-h-[235px] sm:min-h-[290px] flex-col items-start justify-start gap-2.5 px-4 pt-5 pb-20 text-left cursor-pointer" style="background:linear-gradient(180deg, #9B5DE5 0% 58%, #AE7AE9 58% 72%, #C198EE 72% 86%, #D4B6F3 86% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center opacity-35">
+              <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-6 translate-y-4">
+                <rect x="24" y="44" width="52" height="42" rx="8" fill="#FFFFFF"/>
+                <path d="M34 44 V32 a16 16 0 0 1 32 0 V44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+                <circle cx="50" cy="63" r="6" fill="#9B5DE5"/>
+              </svg>
+            </span>
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#EFE6FB]">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="h24-mono relative z-[1] flex items-center gap-2 whitespace-nowrap text-xs font-bold tracking-[.12em] text-white">
+              <span class="bg-[#141414] px-2.5 py-1 tracking-[.06em]">05</span>SỐ HÓA
+            </span>
+            <h3 class="relative z-[1] font-extrabold uppercase tracking-[-.01em] text-white [text-shadow:2px_2px_0_#141414] text-xl sm:text-2xl leading-[1.08]">
+              An toàn Không gian mạng
+            </h3>
+            <p class="relative z-[1] text-xs sm:text-[13px] font-semibold leading-[1.5] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              Bảo vệ dữ liệu cá nhân, nhận diện đường link giả mạo và ứng xử văn minh chống bắt nạt trực tuyến.
+            </p>
+            <span aria-hidden="true" class="h24-dino pointer-events-none absolute bottom-3 right-3 z-[2] w-16 h-16 sm:w-20 sm:h-20">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full drop-shadow-[2px_2px_0_#141414]">
+                <rect x="6" y="2" width="6" height="5" fill="#7CC243"/>
+                <rect x="5" y="7" width="6" height="6" fill="#7CC243"/>
+                <rect x="3" y="9" width="2" height="3" fill="#5FA232"/>
+                <rect x="9" y="8" width="2" height="4" fill="#FFE08A"/>
+                <rect x="5" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="9" y="13" width="2" height="2" fill="#5FA232"/>
+                <rect x="10" y="3" width="1" height="1" fill="#141414"/>
+                <rect x="7" y="0" width="4" height="1" fill="#FFD43B"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 5. PHÂN HỆ 01: KHÁM PHÁ KIẾN THỨC & KHUNG SỐ LIỆU ==================== -->
+      <section id="explore-section" aria-labelledby="explore-heading" class="h24-panel relative w-full max-w-[1320px] overflow-hidden p-5 sm:p-8 pb-12 text-[#141414]" style="background:linear-gradient(180deg,#F28DA8 0% 16.67%,#F5A2B5 16.67% 33.33%,#F8B6C1 33.33% 50%,#FACACC 50% 66.67%,#FCDCD7 66.67% 83.33%,#FEECE3 83.33% 100%)">
+        <!-- Viền địa hình pixel đáy khung -->
+        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#FBF6F0]">
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+            <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+          </svg>
+        </span>
+
+        <!-- Tiêu đề phân hệ -->
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-[3px] border-[#141414] pb-5 mb-6">
+          <div>
+            <span class="h24-mono inline-flex items-center gap-2.5 text-[13px] font-bold tracking-[.12em] mb-2">
+              <span class="bg-[#141414] px-[9px] py-[5px] tracking-[.06em] text-white">PHÂN HỆ 01</span>KHÁM PHÁ · KIẾN THỨC &amp; SỐ LIỆU THỰC TẾ
+            </span>
+            <h2 id="explore-heading" class="text-[clamp(26px,3vw,44px)] font-extrabold uppercase leading-[1.1] tracking-[-.02em]">
+              Cẩm nang An toàn Học đường<span class="text-[#FF9F0A]">*</span>
+            </h2>
+          </div>
+
+          <!-- Các nút lọc chuyên đề -->
+          <div id="explore-tabs" class="flex flex-wrap gap-2">
+            <button type="button" data-cat="fire" onclick="selectExploreCategory('fire')" class="explore-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-[#141414] text-white shadow-[3px_3px_0_#141414] cursor-pointer">
+              01. Cháy nổ &amp; Thoát hiểm
+            </button>
+            <button type="button" data-cat="electric" onclick="selectExploreCategory('electric')" class="explore-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+              02. An toàn Điện
+            </button>
+            <button type="button" data-cat="lab" onclick="selectExploreCategory('lab')" class="explore-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+              03. Phòng Thí Nghiệm
+            </button>
+            <button type="button" data-cat="campus" onclick="selectExploreCategory('campus')" class="explore-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+              04. Thiên tai &amp; Sân trường
+            </button>
+            <button type="button" data-cat="cyber" onclick="selectExploreCategory('cyber')" class="explore-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+              05. Không gian mạng
+            </button>
+          </div>
+        </div>
+
+        <!-- Bố cục 2 cột: Cẩm nang & Danh sách kiểm tra | Bảng số liệu kết nối trực tiếp -->
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Cột trái 7 phần: Kiến thức & Danh sách hành động -->
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="border-[3px] border-[#141414] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#141414]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="explore-cat-badge" class="h24-mono bg-[#4F7FF5] text-white border-2 border-[#141414] px-2.5 py-1 text-xs font-extrabold uppercase">
+                  NHÓM 01 · PCCC &amp; THOÁT HIỂM
+                </span>
+                <span id="explore-legal-ref" class="h24-mono text-[11px] font-bold text-[#5A5A52]">
+                  Tham chiếu: Luật PCCC &amp; QCVN 06:2022/BXD
+                </span>
+              </div>
+              <h3 id="explore-module-title" class="text-xl sm:text-2xl font-extrabold text-[#141414] mb-2.5">
+                Quy tắc P.A.S.S &amp; Kỹ năng thoát hiểm khi có khói lửa
+              </h3>
+              <p id="explore-module-summary" class="text-sm sm:text-[15px] font-medium text-slate-700 leading-relaxed mb-5">
+                Trong môi trường lớp học tập trung đông học sinh, khói độc (CO, HCN) lan nhanh hơn lửa và là nguyên nhân gây ngạt hàng đầu. Nắm vững quy trình báo động, ngắt nguồn điện và di chuyển cúi thấp giúp bảo toàn tính mạng.
+              </p>
+
+              <!-- 3 Nguyên tắc vàng -->
+              <div id="explore-principles-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+              <!-- Danh sách kiểm tra hành động khẩn cấp -->
+              <div class="border-t-2 border-dashed border-[#141414]/25 pt-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="h24-mono text-xs font-extrabold uppercase tracking-wider text-[#141414]">
+                    ✓ Danh Sách Hành Động Khẩn Cấp (Tích để xác nhận đã nắm rõ)
+                  </span>
+                  <span id="checklist-progress-badge" class="h24-mono text-xs font-extrabold bg-[#FFE08A] border border-[#141414] px-2 py-0.5">
+                    0/4 bước
+                  </span>
+                </div>
+                <div id="explore-checklist-items" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải 5 phần: Khung hiển thị số liệu khảo sát thực tế -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div id="verified-metrics-panel" class="border-[3px] border-[#141414] bg-[#FFF8EC] p-5 shadow-[5px_5px_0_#141414]">
+              <div class="flex items-center justify-between border-b-2 border-[#141414] pb-2.5 mb-3.5">
+                <span class="h24-mono text-xs font-extrabold uppercase text-[#141414]">Bảng Số Liệu An Toàn Học Đường</span>
+                <span id="metrics-connection-badge" class="bg-[#FFE08A] text-[#141414] border border-[#141414] px-2 py-0.5 h24-mono text-[10px] font-black">
+                  CHỜ DỮ LIỆU
+                </span>
+              </div>
+
+              <!-- 2 Chỉ số tổng quan -->
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-white border-2 border-[#141414] p-3">
+                  <span id="metric-kpi-1-label" class="h24-mono text-[10px] font-extrabold uppercase text-slate-500 block">
+                    Chỉ số Thống kê #1
+                  </span>
+                  <div id="metric-kpi-1-value" class="h24-mono text-2xl font-black text-[#141414] mt-1">
+                    —
+                  </div>
+                  <span id="metric-kpi-1-sub" class="text-[11px] font-semibold text-slate-500">
+                    Chờ kết nối dữ liệu
+                  </span>
+                </div>
+
+                <div class="bg-white border-2 border-[#141414] p-3">
+                  <span id="metric-kpi-2-label" class="h24-mono text-[10px] font-extrabold uppercase text-slate-500 block">
+                    Chỉ số Thống kê #2
+                  </span>
+                  <div id="metric-kpi-2-value" class="h24-mono text-2xl font-black text-[#141414] mt-1">
+                    —
+                  </div>
+                  <span id="metric-kpi-2-sub" class="text-[11px] font-semibold text-slate-500">
+                    Chờ kết nối dữ liệu
+                  </span>
+                </div>
+              </div>
+
+              <!-- 3 Thanh biểu đồ phân bổ -->
+              <div class="space-y-3 bg-white border-2 border-[#141414] p-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="h24-mono text-[10px] font-extrabold uppercase text-[#141414]">Phân Bổ Tỷ Trọng Nguy Cơ</span>
+                  <span id="metrics-source-cite" class="h24-mono text-[10px] font-bold text-slate-500">Nguồn: —</span>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span id="metric-bar-1-label">Nhóm chỉ tiêu 01</span>
+                    <span id="metric-bar-1-val" class="h24-mono text-slate-500">—</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-[#EEF3E4] border-2 border-[#141414] overflow-hidden">
+                    <div id="metric-bar-1-fill" class="h-full bg-[#4F7FF5] transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span id="metric-bar-2-label">Nhóm chỉ tiêu 02</span>
+                    <span id="metric-bar-2-val" class="h24-mono text-slate-500">—</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-[#EEF3E4] border-2 border-[#141414] overflow-hidden">
+                    <div id="metric-bar-2-fill" class="h-full bg-[#1FB57E] transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span id="metric-bar-3-label">Nhóm chỉ tiêu 03</span>
+                    <span id="metric-bar-3-val" class="h24-mono text-slate-500">—</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-[#EEF3E4] border-2 border-[#141414] overflow-hidden">
+                    <div id="metric-bar-3-fill" class="h-full bg-[#F0573A] transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chuyển sang Mô phỏng 3D -->
+              <div class="mt-4 pt-3 border-t-2 border-dashed border-[#141414]/25 flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-[#141414]">Sẵn sàng áp dụng vào tình huống 3D?</span>
+                <a href="#practice-section" class="h24-cta shrink-0 flex items-stretch bg-[#141414]">
+                  <span class="grid w-8 place-items-center bg-[#FF9F0A] text-sm font-black text-[#141414]">→</span>
+                  <span class="px-3 py-2 text-xs font-extrabold text-white">Vào Mô phỏng 3D</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. PHÂN HỆ 02: MÔ PHỎNG TÌNH HUỐNG 3D TƯƠNG TÁC ==================== -->
+      <section id="practice-section" aria-labelledby="practice-heading" class="h24-panel relative w-full max-w-[1320px] overflow-hidden p-5 sm:p-8 pb-12 text-white" style="background:linear-gradient(180deg,#161A44 0% 16.67%,#1D2356 16.67% 33.33%,#252D68 33.33% 50%,#2E387A 50% 66.67%,#38448C 66.67% 83.33%,#43519E 83.33% 100%)">
+        <!-- Sao lấp lánh -->
+        <span aria-hidden="true" class="pointer-events-none absolute inset-0">
+          <svg viewBox="0 0 3 3" shape-rendering="crispEdges" class="absolute left-[48%] top-[6%] w-3" style="animation:h24Twinkle 2.2s steps(2) 0s infinite">
+            <rect x="1" y="0" width="1" height="3" fill="#FFF6C8"/><rect x="0" y="1" width="3" height="1" fill="#FFF6C8"/>
+          </svg>
+          <svg viewBox="0 0 3 3" shape-rendering="crispEdges" class="absolute right-[12%] top-[8%] w-3" style="animation:h24Twinkle 2.2s steps(2) 0.7s infinite">
+            <rect x="1" y="0" width="1" height="3" fill="#FFF6C8"/><rect x="0" y="1" width="3" height="1" fill="#FFF6C8"/>
+          </svg>
+        </span>
+
+        <!-- Viền địa hình pixel đáy khung -->
+        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#DDE1F7]">
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+            <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+          </svg>
+        </span>
+
+        <!-- Tiêu đề & Chọn kịch bản -->
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-[3px] border-white/25 pb-5 mb-6">
+          <div>
+            <span class="h24-mono inline-flex items-center gap-2.5 text-[13px] font-bold tracking-[.12em] mb-2">
+              <span class="bg-[#141414] px-[9px] py-[5px] tracking-[.06em] text-[#FF9F0A]">PHÂN HỆ 02</span>THỰC HÀNH · MÔ PHỎNG TƯƠNG TÁC 3D
+            </span>
+            <h2 id="practice-heading" class="text-[clamp(26px,3vw,44px)] font-extrabold uppercase leading-[1.1] tracking-[-.02em]">
+              Mô phỏng Tình huống 3D Tương tác<span class="text-[#FF9F0A]">*</span>
+            </h2>
+          </div>
+
+          <!-- Nút chuyển đổi kịch bản -->
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="scen-btn-classroom" onclick="loadScenario('classroom')" class="border-[2.5px] border-[#141414] px-4 py-2.5 text-xs font-extrabold uppercase bg-[#FF9F0A] text-[#141414] shadow-[4px_4px_0_#141414] cursor-pointer">
+              Kịch bản 01: Chập điện Lớp học
+            </button>
+            <button type="button" id="scen-btn-lab" onclick="loadScenario('lab')" class="border-[2.5px] border-[#141414] px-4 py-2.5 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[4px_4px_0_#141414] cursor-pointer">
+              Kịch bản 02: Tràn Hóa chất Lab
+            </button>
+          </div>
+        </div>
+
+        <!-- Khung hiển thị 3D + Bảng lựa chọn xử lý -->
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Cột trái 7 phần: Khung mô phỏng 3D -->
+          <div class="lg:col-span-7 flex flex-col border-[3px] border-[#141414] bg-[#0F1333] shadow-[6px_6px_0_#141414] overflow-hidden">
+            <div class="bg-[#141414] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/15">
+              <div class="flex items-center gap-2">
+                <span id="sim-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#F0573A] animate-pulse"></span>
+                <span id="sim-scene-label" class="h24-mono text-xs font-extrabold text-white">BỐI CẢNH: PHÒNG HỌC 10A2 · CẢNH BÁO KHÓI ĐIỆN</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setCameraPreset('overview')" class="h24-mono text-[10px] font-bold bg-white/15 hover:bg-white/30 px-2 py-1 text-white border border-white/20 cursor-pointer">Toàn cảnh</button>
+                <button type="button" onclick="setCameraPreset('hazard')" class="h24-mono text-[10px] font-bold bg-[#FF9F0A] text-[#141414] px-2 py-1 border border-[#141414] cursor-pointer">Soi nguy cơ</button>
+                <button type="button" onclick="resetCurrentScenario()" class="h24-mono text-[10px] font-bold bg-white/15 hover:bg-white/30 px-2 py-1 text-white border border-white/20 cursor-pointer">↻ Chơi lại</button>
+              </div>
+            </div>
+
+            <div id="sim-canvas-container" class="relative w-full h-[320px] sm:h-[400px] cursor-grab active:cursor-grabbing">
+              <div id="sim-hotspots-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+              <div class="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#141414]/85 border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/90">
+                <span>🖱️ Kéo chuột / chạm để xoay góc nhìn 3D · Bấm vào điểm nóng cảnh báo</span>
+                <span id="sim-inspected-counter" class="h24-mono text-[#FFE08A] font-extrabold">Đã soi: 0/3 điểm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải 5 phần: Tình huống & Phản hồi kết quả -->
+          <div class="lg:col-span-5 flex flex-col justify-between border-[3px] border-[#141414] bg-[#FFF8EC] text-[#141414] p-5 shadow-[6px_6px_0_#141414]">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b-2 border-[#141414] pb-2.5 mb-3">
+                <span id="sim-step-badge" class="h24-mono bg-[#141414] text-[#FF9F0A] px-2.5 py-1 text-xs font-extrabold">
+                  BƯỚC 1 / 2 · NHẬN DIỆN &amp; XỬ LÝ
+                </span>
+                <span id="sim-score-pill" class="h24-mono bg-[#7CC243] border-2 border-[#141414] px-2.5 py-0.5 text-xs font-extrabold">
+                  Điểm xác thực: 0 điểm
+                </span>
+              </div>
+
+              <h3 id="sim-briefing-title" class="text-lg sm:text-xl font-extrabold leading-snug mb-2">
+                Ổ cắm đa năng dưới góc lớp đang bốc khói khét và phát tia lửa điện!
+              </h3>
+              <p id="sim-briefing-desc" class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed mb-4">
+                Quan sát mô hình 3D bên trái (bấm vào các điểm nóng để kiểm tra hiện trường), sau đó chọn hành động ứng phó an toàn nhất:
+              </p>
+
+              <!-- Chi tiết điểm nóng khi bấm vào -->
+              <div id="sim-hotspot-info" class="hidden mb-4 border-2 border-[#141414] bg-[#E5ECFE] p-3 text-xs font-bold text-[#141414]"></div>
+
+              <!-- Các phương án lựa chọn -->
+              <div id="sim-choices-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Khung phản hồi kết quả hành động -->
+            <div id="sim-feedback-box" class="hidden mt-4 border-[2.5px] border-[#141414] p-3.5 shadow-[4px_4px_0_#141414]">
+              <div class="flex items-center justify-between mb-1">
+                <span id="sim-feedback-status" class="h24-mono text-xs font-extrabold uppercase">KẾT QUẢ MÔ PHỎNG</span>
+                <span id="sim-server-hash" class="h24-mono text-[10px] font-bold opacity-75">ĐÃ XÁC THỰC</span>
+              </div>
+              <p id="sim-feedback-text" class="text-xs sm:text-[13px] font-semibold leading-relaxed mb-3"></p>
+              <div id="sim-next-action-wrap" class="flex justify-end"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. PHÂN HỆ 03: ĐÁNH GIÁ NĂNG LỰC & KHẢO SÁT ==================== -->
+      <div id="assessment-section" class="grid w-full max-w-[1320px] grid-cols-1 gap-[clamp(18px,2.4vw,36px)]">
+
+        <section aria-labelledby="assessment-heading" class="h24-panel relative overflow-hidden p-5 sm:p-8 pb-12 text-[#141414]" style="background:linear-gradient(180deg,#F7C948 0% 16.67%,#F9D35E 16.67% 33.33%,#FADB74 33.33% 50%,#FCE38B 50% 66.67%,#FDEBA3 66.67% 83.33%,#FEF3BD 83.33% 100%)">
+          <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 text-[#FFF8E2]">
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+              <rect x="0" y="5" width="100" height="5" fill="currentColor"/><rect x="9" y="2" width="9" height="3" fill="currentColor"/><rect x="30" y="3" width="12" height="2" fill="currentColor"/><rect x="52" y="0" width="9" height="5" fill="currentColor"/><rect x="61" y="2" width="14" height="3" fill="currentColor"/><rect x="86" y="3" width="10" height="2" fill="currentColor"/>
+            </svg>
+          </span>
+
+          <!-- Tiêu đề & Các thẻ chuyển chế độ -->
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-[3px] border-[#141414] pb-5 mb-6">
+            <div>
+              <span class="h24-mono inline-flex items-center gap-2.5 text-[13px] font-bold tracking-[.12em] mb-2">
+                <span class="bg-[#141414] px-[9px] py-[5px] tracking-[.06em] text-white">PHÂN HỆ 03</span>ĐÁNH GIÁ · KHẢO SÁT &amp; ĐO LƯỜNG NĂNG LỰC
+              </span>
+              <h2 id="assessment-heading" class="text-[clamp(26px,3vw,44px)] font-extrabold uppercase leading-[1.1] tracking-[-.02em]">
+                Đo lường Nhận thức &amp; Phản xạ<span class="text-[#C2410C]">*</span>
+              </h2>
+            </div>
+
+            <!-- 3 Thẻ đánh giá -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="assess-tab-pre" onclick="switchAssessmentTab('pre')" class="assess-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-[#141414] text-white shadow-[3px_3px_0_#141414] cursor-pointer">
+                1. Khảo sát Đầu vào
+              </button>
+              <button type="button" id="assess-tab-test" onclick="switchAssessmentTab('test')" class="assess-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+                2. Kiểm tra &amp; Sơ đồ Nguy cơ
+              </button>
+              <button type="button" id="assess-tab-post" onclick="switchAssessmentTab('post')" class="assess-tab border-[2.5px] border-[#141414] px-3.5 py-2 text-xs font-extrabold uppercase bg-white text-[#141414] shadow-[3px_3px_0_#141414] cursor-pointer">
+                3. Khảo sát Sau thực hành
+              </button>
+            </div>
+          </div>
+
+          <!-- THẺ 1: KHẢO SÁT ĐẦU VÀO -->
+          <div id="assess-panel-pre" class="relative z-10 border-[3px] border-[#141414] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#C9951C]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-lg sm:text-xl font-extrabold">Khảo sát Đầu vào (Trước khi thực hành)</h3>
+              <span class="h24-mono text-xs font-bold bg-[#EEF3E4] border border-[#141414] px-2.5 py-1">Thang đo 5 mức độ</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-5">
+              Đánh giá mức độ tự tin ban đầu của bạn trước khi thực hành (Mức 1 = Rất lúng túng, Mức 5 = Rất tự tin xử lý đúng quy trình):
+            </p>
+            <form id="pre-survey-form" class="space-y-4">
+              <div class="p-3.5 border-2 border-[#141414] bg-[#FFF8EC]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">1. Khả năng sử dụng bình chữa cháy xách tay và thoát nạn khi có khói lửa trong lớp học:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="pre_fire"></div>
+              </div>
+              <div class="p-3.5 border-2 border-[#141414] bg-[#FFF8EC]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">2. Khả năng nhận diện nguy cơ quá tải điện, rò rỉ điện và ngắt cầu dao an toàn:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="pre_electric"></div>
+              </div>
+              <div class="p-3.5 border-2 border-[#141414] bg-[#FFF8EC]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">3. Khả năng xử lý sự cố tràn đổ hóa chất và bảo vệ an toàn cá nhân trong phòng thí nghiệm:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="pre_lab"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span class="text-xs font-bold text-slate-600">Dữ liệu lưu ẩn danh theo phiên <strong id="pre-session-ref" class="h24-mono">SC-4829K</strong></span>
+                <button type="submit" class="h24-cta flex items-stretch bg-[#141414] cursor-pointer">
+                  <span class="grid w-10 place-items-center bg-[#FF9F0A] text-base font-black text-[#141414]">✓</span>
+                  <span class="px-5 py-2.5 text-sm font-extrabold text-white">Lưu Khảo Sát Đầu Vào</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- THẺ 2: KIỂM TRA & NHẬN DIỆN SƠ ĐỒ NGUY CƠ -->
+          <div id="assess-panel-test" class="hidden relative z-10 border-[3px] border-[#141414] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#C9951C]">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Cột trái 6 phần: Sơ đồ phòng học nhận diện nguy cơ -->
+              <div class="lg:col-span-6 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="h24-mono text-xs font-extrabold uppercase text-[#C2410C]">Phần A · Nhận diện Nguy cơ Trực quan</span>
+                  <span id="hotspot-found-badge" class="h24-mono text-xs font-extrabold bg-[#FFE08A] border border-[#141414] px-2 py-0.5">
+                    Đã tìm thấy: 0/4 nguy cơ
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-slate-600 mb-3">
+                  Bấm trực tiếp vào <strong>4 điểm mất an toàn</strong> ẩn trong sơ đồ phòng học &amp; thí nghiệm bên dưới:
+                </p>
+
+                <div class="relative border-[3px] border-[#141414] bg-[#EEF3E4] overflow-hidden shadow-[4px_4px_0_#141414]">
+                  <svg id="hazard-diagram-svg" viewBox="0 0 600 380" class="w-full h-auto block select-none">
+                    <rect width="600" height="270" fill="#E5ECFE"/>
+                    <rect y="270" width="600" height="110" fill="#D6C7B2"/>
+                    <line x1="0" y1="270" x2="600" y2="270" stroke="#141414" stroke-width="3"/>
+
+                    <rect x="170" y="35" width="260" height="115" fill="#17694A" stroke="#141414" stroke-width="3"/>
+                    <text x="300" y="88" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">PHÒNG HỌC &amp; THỰC HÀNH</text>
+                    <text x="300" y="112" text-anchor="middle" fill="#FFE08A" font-weight="700" font-size="12">Tìm 4 mối nguy tiềm ẩn trong phòng</text>
+
+                    <!-- NGUY CƠ 1: Lối thoát hiểm bị chặn -->
+                    <g onclick="spotDiagramHazard('exit')" class="cursor-pointer group">
+                      <rect x="28" y="65" width="88" height="205" fill="#95DCC2" stroke="#141414" stroke-width="3"/>
+                      <rect x="44" y="42" width="56" height="18" fill="#1FB57E" stroke="#141414" stroke-width="2"/>
+                      <text x="72" y="54" text-anchor="middle" fill="#FFFFFF" font-weight="900" font-size="9">THOÁT HIỂM</text>
+                      <rect x="34" y="195" width="44" height="73" fill="#F2793A" stroke="#141414" stroke-width="2.5"/>
+                      <rect x="62" y="218" width="48" height="50" fill="#FBBD2E" stroke="#141414" stroke-width="2.5"/>
+                      <text x="72" y="248" text-anchor="middle" fill="#141414" font-weight="900" font-size="9">THÙNG HÀNG</text>
+                      <circle id="mark-exit" cx="72" cy="215" r="18" fill="none" stroke="#F0573A" stroke-width="4" opacity="0"/>
+                    </g>
+
+                    <!-- NGUY CƠ 2: Ổ cắm quá tải cạnh vũng nước -->
+                    <g onclick="spotDiagramHazard('outlet')" class="cursor-pointer">
+                      <rect x="155" y="220" width="46" height="24" fill="#FFFFFF" stroke="#141414" stroke-width="2.5"/>
+                      <path d="M165 220 Q155 195 175 190 M178 220 Q185 192 200 198 M190 220 Q205 200 212 212" stroke="#F0573A" stroke-width="3" fill="none"/>
+                      <ellipse cx="185" cy="296" rx="46" ry="14" fill="#4F7FF5" stroke="#141414" stroke-width="2"/>
+                      <text x="185" y="300" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="9">NƯỚC TRÀN + Ổ ĐIỆN</text>
+                      <circle id="mark-outlet" cx="180" cy="255" r="22" fill="none" stroke="#F0573A" stroke-width="4" opacity="0"/>
+                    </g>
+
+                    <!-- NGUY CƠ 3: Hóa chất mở nắp gần lửa và giấy -->
+                    <g onclick="spotDiagramHazard('chemical')" class="cursor-pointer">
+                      <rect x="295" y="210" width="165" height="16" fill="#8A5A32" stroke="#141414" stroke-width="2.5"/>
+                      <rect x="310" y="226" width="14" height="65" fill="#5C3A20" stroke="#141414" stroke-width="2"/>
+                      <rect x="430" y="226" width="14" height="65" fill="#5C3A20" stroke="#141414" stroke-width="2"/>
+                      <polygon points="340,175 352,175 362,208 330,208" fill="#9B5DE5" stroke="#141414" stroke-width="2"/>
+                      <path d="M346 160 Q352 168 346 173 Q340 168 346 160" fill="#F0573A"/>
+                      <rect x="372" y="194" width="44" height="14" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
+                      <text x="376" y="187" text-anchor="middle" fill="#141414" font-weight="800" font-size="9">HÓA CHẤT + GIẤY</text>
+                      <circle id="mark-chemical" cx="370" cy="192" r="22" fill="none" stroke="#F0573A" stroke-width="4" opacity="0"/>
+                    </g>
+
+                    <!-- NGUY CƠ 4: Rèm cửa buông sát tủ điện -->
+                    <g onclick="spotDiagramHazard('curtain')" class="cursor-pointer">
+                      <rect x="485" y="55" width="85" height="125" fill="#8DCBF2" stroke="#141414" stroke-width="3"/>
+                      <path d="M482 52 H520 L505 195 H476 Z" fill="#F28DA8" stroke="#141414" stroke-width="2.5"/>
+                      <rect x="492" y="185" width="40" height="48" fill="#FFD43B" stroke="#141414" stroke-width="2.5"/>
+                      <text x="512" y="213" text-anchor="middle" fill="#141414" font-weight="900" font-size="9">TỦ ĐIỆN</text>
+                      <circle id="mark-curtain" cx="505" cy="185" r="22" fill="none" stroke="#F0573A" stroke-width="4" opacity="0"/>
+                    </g>
+                  </svg>
+                </div>
+
+                <div id="diagram-feedback-list" class="mt-3 space-y-1.5 text-xs font-semibold">
+                  <p class="text-slate-500 italic">Chưa chọn điểm nguy cơ nào trên sơ đồ.</p>
+                </div>
+              </div>
+
+              <!-- Cột phải 6 phần: Câu hỏi trắc nghiệm tình huống -->
+              <div class="lg:col-span-6 flex flex-col justify-between">
+                <div>
+                  <span class="h24-mono text-xs font-extrabold uppercase text-[#17694A] block mb-2">
+                    Phần B · Câu hỏi Tình huống Trắc nghiệm (3 câu)
+                  </span>
+                  <form id="knowledge-test-form" class="space-y-3.5">
+                    <div class="p-3 border-2 border-[#141414] bg-[#FFF8EC]">
+                      <p class="text-xs font-extrabold mb-2">Câu 1: Khi phát hiện đám cháy phát sinh từ thiết bị điện đang có điện, tuyệt đối KHÔNG dùng chất chữa cháy nào?</p>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q1" value="wrong1" required /> Bình khí CO₂
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q1" value="correct" /> Nước hoặc bình bọt dẫn điện khi chưa ngắt cầu dao
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q1" value="wrong2" /> Bình bột chữa cháy ABC
+                      </label>
+                    </div>
+
+                    <div class="p-3 border-2 border-[#141414] bg-[#FFF8EC]">
+                      <p class="text-xs font-extrabold mb-2">Câu 2: Trong phòng thí nghiệm hóa học, nếu vô tình bị hóa chất bắn vào mắt, thao tác sơ cứu chuẩn xác nhất là gì?</p>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q2" value="wrong1" required /> Dùng tay dụi mạnh và nhỏ thuốc nhỏ mắt thông thường
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q2" value="correct" /> Xả ngay dưới vòi rửa mắt khẩn cấp bằng nước sạch liên tục tối thiểu 15 phút
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q2" value="wrong2" /> Băng kín mắt lại và chờ hết tiết học
+                      </label>
+                    </div>
+
+                    <div class="p-3 border-2 border-[#141414] bg-[#FFF8EC]">
+                      <p class="text-xs font-extrabold mb-2">Câu 3: Khi nhận được tin nhắn lạ mạo danh nhà trường yêu cầu bấm vào đường dẫn để nhập mật khẩu tài khoản học tập, bạn nên làm gì?</p>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q3" value="correct" required /> Không bấm vào đường dẫn, chụp màn hình báo ngay cho giáo viên chủ nhiệm / bộ phận kỹ thuật nhà trường
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q3" value="wrong1" /> Đăng nhập thử để kiểm tra xem đường dẫn có hoạt động không
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-semibold py-1 cursor-pointer">
+                        <input type="radio" name="q3" value="wrong2" /> Chuyển tiếp đường dẫn vào nhóm lớp để các bạn cùng thử
+                      </label>
+                    </div>
+
+                    <button type="submit" class="h24-cta w-full flex items-stretch bg-[#141414] cursor-pointer">
+                      <span class="grid w-11 place-items-center bg-[#1FB57E] text-base font-black text-[#141414]">→</span>
+                      <span class="flex-1 py-2.5 text-sm font-extrabold text-white text-center">Chấm Điểm &amp; Cập Nhật Báo Cáo Cá Nhân</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- THẺ 3: KHẢO SÁT SAU TRẢI NGHIỆM -->
+          <div id="assess-panel-post" class="hidden relative z-10 border-[3px] border-[#141414] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#C9951C]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-lg sm:text-xl font-extrabold">Khảo sát Sau Trải Nghiệm</h3>
+              <span class="h24-mono text-xs font-bold bg-[#FFE08A] border border-[#141414] px-2.5 py-1">Đo lường Tiến bộ Trước → Sau</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-5">
+              Sau khi khám phá kiến thức và thực hành tình huống 3D trên SAFE CHOICE, mức độ tự tin ứng phó của bạn hiện tại như thế nào (Mức 1 → Mức 5)?
+            </p>
+            <form id="post-survey-form" class="space-y-4">
+              <div class="p-3.5 border-2 border-[#141414] bg-[#EEF3E4]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">1. Mức độ tự tin xử lý sự cố cháy nổ &amp; thoát hiểm hiện tại:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="post_fire"></div>
+              </div>
+              <div class="p-3.5 border-2 border-[#141414] bg-[#EEF3E4]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">2. Mức độ tự tin nhận diện &amp; phòng tránh rủi ro điện học đường hiện tại:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="post_electric"></div>
+              </div>
+              <div class="p-3.5 border-2 border-[#141414] bg-[#EEF3E4]">
+                <p class="text-xs sm:text-sm font-extrabold mb-2.5">3. Mức độ tự tin tuân thủ an toàn phòng thí nghiệm &amp; sơ cứu hiện tại:</p>
+                <div class="grid grid-cols-5 gap-2" data-likert="post_lab"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span class="text-xs font-bold text-[#17694A]">Tự động tính mức tiến bộ so với Khảo sát đầu vào!</span>
+                <button type="submit" class="h24-cta flex items-stretch bg-[#141414] cursor-pointer">
+                  <span class="grid w-10 place-items-center bg-[#7CC243] text-base font-black text-[#141414]">✓</span>
+                  <span class="px-5 py-2.5 text-sm font-extrabold text-white">Hoàn Tất &amp; Xem Báo Cáo Tổng Hợp</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 8. HỒ SƠ NĂNG LỰC CÁ NHÂN & ĐỒNG BỘ GOOGLE SHEETS ==================== -->
+        <section id="report-section" aria-labelledby="report-heading" class="grid grid-cols-1 lg:grid-cols-2 gap-[clamp(18px,2.4vw,36px)] items-stretch">
+
+          <!-- BÊN TRÁI: BÁO CÁO NĂNG LỰC CÁ NHÂN -->
+          <div class="relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden border-[3px] border-[#141414] p-5 sm:p-8 pb-14 text-white shadow-[6px_6px_0_#141414]" style="background:linear-gradient(180deg,#17694A 0% 16.67%,#1B7350 16.67% 33.33%,#1F7D57 33.33% 50%,#23875E 50% 66.67%,#289165 66.67% 83.33%,#2D9B6C 83.33% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="#EEF3E4"/><rect x="4" y="2" width="14" height="3" fill="#EEF3E4"/><rect x="30" y="3" width="20" height="2" fill="#EEF3E4"/><rect x="62" y="1" width="12" height="4" fill="#EEF3E4"/><rect x="84" y="3" width="13" height="2" fill="#EEF3E4"/>
+              </svg>
+            </span>
+
+            <div class="relative z-10 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="h24-mono flex items-center gap-2.5 text-[13px] font-bold tracking-[.12em]">
+                  <span class="bg-[#141414] px-[9px] py-[5px] tracking-[.06em]">BÁO CÁO</span>PHÂN TÍCH CÁ NHÂN
+                </span>
+                <span id="report-session-badge" class="h24-mono bg-[#FFF8EC] text-[#141414] border-2 border-[#141414] px-2.5 py-1 text-xs font-extrabold">
+                  MÃ PHIÊN: SC-4829K
+                </span>
+              </div>
+
+              <h2 id="report-heading" class="text-[clamp(26px,2.6vw,38px)] font-extrabold uppercase leading-[1.15] tracking-[-.02em] [text-shadow:3px_3px_0_#0E4A33]">
+                Hồ sơ Năng lực An toàn Cá nhân<span class="text-[#FF9F0A]">*</span>
+              </h2>
+              <p class="text-xs sm:text-sm font-semibold text-[#E6F4EC]">
+                Tổng hợp tự động từ điểm mô phỏng 3D, nhận diện sơ đồ nguy cơ, bài kiểm tra kiến thức và mức tăng trưởng tự tin trước và sau thực hành.
+              </p>
+            </div>
+
+            <!-- 4 Thẻ chỉ số báo cáo -->
+            <div class="relative z-10 grid grid-cols-2 gap-3">
+              <div class="border-[3px] border-[#141414] bg-[#FFF8EC] p-3.5 text-[#141414] shadow-[4px_4px_0_#0E4A33]">
+                <span class="h24-mono text-[10px] font-extrabold uppercase text-[#5A5A52]">Điểm Thực Hành 3D</span>
+                <div id="rep-3d-score" class="text-2xl sm:text-3xl font-extrabold mt-1">0 / 200</div>
+                <span id="rep-3d-status" class="text-[11px] font-bold text-[#17694A]">Chưa hoàn thành kịch bản</span>
+              </div>
+
+              <div class="border-[3px] border-[#141414] bg-[#FFF8EC] p-3.5 text-[#141414] shadow-[4px_4px_0_#0E4A33]">
+                <span class="h24-mono text-[10px] font-extrabold uppercase text-[#5A5A52]">Nhận Diện &amp; Trắc Nghiệm</span>
+                <div id="rep-test-score" class="text-2xl sm:text-3xl font-extrabold mt-1">0 / 7</div>
+                <span id="rep-test-status" class="text-[11px] font-bold text-[#C2410C]">4 điểm sơ đồ + 3 câu hỏi</span>
+              </div>
+
+              <div class="border-[3px] border-[#141414] bg-[#FFF8EC] p-3.5 text-[#141414] shadow-[4px_4px_0_#0E4A33]">
+                <span class="h24-mono text-[10px] font-extrabold uppercase text-[#5A5A52]">Mức Tự Tin Trước → Sau</span>
+                <div id="rep-delta-score" class="text-2xl sm:text-3xl font-extrabold mt-1">—</div>
+                <span id="rep-delta-status" class="text-[11px] font-bold text-[#4F7FF5]">Hoàn thành khảo sát trước &amp; sau</span>
+              </div>
+
+              <div class="border-[3px] border-[#141414] bg-[#FFF8EC] p-3.5 text-[#141414] shadow-[4px_4px_0_#0E4A33]">
+                <span class="h24-mono text-[10px] font-extrabold uppercase text-[#5A5A52]">Xếp Loại An Toàn</span>
+                <div id="rep-rank-label" class="text-xl sm:text-2xl font-extrabold mt-1 text-[#17694A]">Đang khởi động</div>
+                <span class="text-[11px] font-bold text-slate-600">Chứng nhận số ẩn danh</span>
+              </div>
+            </div>
+
+            <!-- Các nút xuất báo cáo -->
+            <div class="relative z-10 flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" onclick="exportStudentReportCSV()" class="h24-cta flex items-stretch bg-[#141414] [--cta-shadow:#0E4A33] cursor-pointer">
+                <span class="grid w-10 place-items-center bg-[#FF9F0A] text-base font-black text-[#141414]">↓</span>
+                <span class="px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white">Tải Báo Cáo Cá Nhân (.CSV)</span>
+              </button>
+              <button type="button" onclick="syncCurrentSessionToGoogle()" class="border-[2.5px] border-[#141414] bg-[#FFF8EC] hover:bg-[#FFE08A] text-[#141414] px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-[4px_4px_0_#0E4A33] cursor-pointer">
+                Đồng bộ Google Sheets
+              </button>
+            </div>
+          </div>
+
+          <!-- BÊN PHẢI: GỬI ĐỀ XUẤT AN TOÀN TRƯỜNG HỌC & ĐỒNG BỘ GOOGLE SHEETS -->
+          <div class="relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden border-[3px] border-[#141414] p-5 sm:p-8 pb-14 shadow-[6px_6px_0_#141414]" style="background:linear-gradient(180deg,#FFE08A 0% 16.67%,#FFE69E 16.67% 33.33%,#FFEBB2 33.33% 50%,#FFF0C4 50% 66.67%,#FFF4D4 66.67% 83.33%,#FFF8E3 83.33% 100%)">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" shape-rendering="crispEdges" class="w-full h-6 block">
+                <rect x="0" y="5" width="100" height="5" fill="#FFFFFF"/><rect x="4" y="2" width="14" height="3" fill="#FFFFFF"/><rect x="30" y="3" width="20" height="2" fill="#FFFFFF"/><rect x="62" y="1" width="12" height="4" fill="#FFFFFF"/><rect x="84" y="3" width="13" height="2" fill="#FFFFFF"/>
+              </svg>
+            </span>
+
+            <div class="relative z-10 flex flex-col gap-2.5">
+              <span class="h24-mono flex items-center gap-2.5 text-[13px] font-bold tracking-[.12em]">
+                <span class="bg-[#141414] px-[9px] py-[5px] tracking-[.06em] text-white">ĐỒNG BỘ</span>GOOGLE FORMS &amp; SHEETS
+              </span>
+              <h2 class="text-[clamp(26px,2.6vw,38px)] font-extrabold uppercase leading-[1.15] tracking-[-.02em]">
+                Gửi Đề xuất An toàn Trường học<span class="text-[#C2410C]">*</span>
+              </h2>
+              <p class="text-xs sm:text-sm font-semibold text-[#3A2E14] leading-relaxed">
+                Học sinh có thể báo cáo điểm mất an toàn tại trường (ổ điện lỏng, lan can hỏng, thiếu bình chữa cháy) ẩn danh. Dữ liệu được chuẩn hóa và đồng bộ sang Google Sheets của Ban An toàn Trường học.
+              </p>
+            </div>
+
+            <form id="school-hazard-report-form" class="relative z-10 flex flex-col gap-3">
+              <label class="flex h-[48px] items-center gap-3 border-[3px] border-[#141414] bg-white px-3.5 shadow-[4px_4px_0_#E3B94A]">
+                <span class="h24-mono text-xs font-extrabold text-[#C2410C]">VỊ TRÍ</span>
+                <input type="text" name="location" required placeholder="VD: Hành lang tầng 2 dãy B / Phòng Hóa 02..." class="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-[#141414] outline-none placeholder:text-[#7A6F57]" />
+              </label>
+
+              <label class="flex h-[48px] items-center gap-3 border-[3px] border-[#141414] bg-white px-3.5 shadow-[4px_4px_0_#E3B94A]">
+                <span class="h24-mono text-xs font-extrabold text-[#C2410C]">LOẠI</span>
+                <select name="category" class="min-w-0 flex-1 border-0 bg-transparent text-sm font-bold text-[#141414] outline-none">
+                  <option value="An toàn Điện">Nguy cơ Chập / Hở điện</option>
+                  <option value="PCCC & Thoát hiểm">Cản trở lối thoát hiểm / Thiếu bình PCCC</option>
+                  <option value="Phòng Thí Nghiệm">Sự cố thiết bị / Hóa chất phòng thí nghiệm</option>
+                  <option value="Cơ sở vật chất Sân trường">Cây xanh / Sân trường / Lan can</option>
+                </select>
+              </label>
+
+              <label class="flex items-start gap-3 border-[3px] border-[#141414] bg-white p-3.5 shadow-[4px_4px_0_#E3B94A]">
+                <span class="h24-mono text-xs font-extrabold text-[#C2410C] pt-0.5">MÔ TẢ</span>
+                <textarea name="description" rows="2" required placeholder="Mô tả ngắn gọn tình trạng để nhà trường kiểm tra khắc phục..." class="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-[#141414] outline-none placeholder:text-[#7A6F57] resize-none"></textarea>
+              </label>
+
+              <button type="submit" class="h24-cta mt-1 flex h-[50px] items-stretch bg-[#141414] [--cta-shadow:#E3B94A] cursor-pointer">
+                <span class="grid w-[50px] place-items-center bg-[#FF9F0A] text-lg font-black text-[#141414]">→</span>
+                <span class="flex flex-1 items-center justify-center text-sm sm:text-[15px] font-extrabold text-white">Gửi Phản Ánh Ẩn Danh &amp; Đồng Bộ Google Sheets</span>
+              </button>
+
+              <div class="flex items-center justify-between text-[11px] font-bold text-[#5A4A22]">
+                <span>🔒 Không lưu địa chỉ mạng hay danh tính học sinh</span>
+                <span id="sync-status-indicator" class="h24-mono text-[#17694A]">● Kết nối Google Sheets: Sẵn sàng</span>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== 9A. RỪNG CÂY PIXEL CHÂN TRỜI ==================== -->
+    <div aria-hidden="true" class="relative z-[2] mt-16 sm:mt-24 w-full overflow-hidden">
+      <div class="relative h-[130px] sm:h-[190px] max-w-[1560px] mx-auto">
+        <svg viewBox="0 0 16 24" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[2%] w-16 sm:w-24 h-auto origin-bottom" style="animation:h24Kite 6s ease-in-out infinite">
+          <rect x="7" y="18" width="2" height="6" fill="#5C3A20"/><rect x="7" y="2" width="2" height="2" fill="#2D9B6C"/><rect x="5" y="4" width="6" height="3" fill="#2D9B6C"/><rect x="4" y="7" width="8" height="3" fill="#1F7D57"/><rect x="3" y="10" width="10" height="4" fill="#2D9B6C"/><rect x="2" y="14" width="12" height="4" fill="#17694A"/>
+        </svg>
+
+        <svg viewBox="0 0 22 24" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[10%] w-24 sm:w-36 h-auto hidden sm:block">
+          <rect x="10" y="15" width="2" height="9" fill="#5C3A20"/><rect x="9" y="13" width="4" height="3" fill="#5C3A20"/><rect x="6" y="2" width="10" height="3" fill="#FFB3C6"/><rect x="3" y="5" width="16" height="4" fill="#FF8FAB"/><rect x="2" y="9" width="18" height="4" fill="#FB6F92"/><rect x="5" y="13" width="12" height="2" fill="#FF8FAB"/><rect x="7" y="4" width="3" height="2" fill="#FFE5EC"/>
+        </svg>
+
+        <svg viewBox="0 0 14 10" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[25%] w-12 sm:w-16 h-auto">
+          <rect x="3" y="2" width="8" height="3" fill="#7CC243"/><rect x="1" y="5" width="12" height="5" fill="#5FA232"/><rect x="4" y="3" width="3" height="2" fill="#A3E635"/>
+        </svg>
+
+        <svg viewBox="0 0 20 24" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[36%] w-20 sm:w-32 h-auto origin-bottom" style="animation:h24Kite 5.5s ease-in-out 0.6s infinite">
+          <rect x="9" y="15" width="2" height="9" fill="#5C3A20"/><rect x="6" y="2" width="8" height="3" fill="#7CC243"/><rect x="3" y="5" width="14" height="5" fill="#5FA232"/><rect x="2" y="10" width="16" height="4" fill="#3E8A33"/><rect x="5" y="14" width="10" height="2" fill="#3E8A33"/><rect x="6" y="4" width="4" height="2" fill="#A3E635"/>
+        </svg>
+
+        <svg viewBox="0 0 14 10" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[52%] w-12 sm:w-16 h-auto hidden sm:block">
+          <rect x="3" y="2" width="8" height="3" fill="#FF8FAB"/><rect x="1" y="5" width="12" height="5" fill="#FB6F92"/><rect x="4" y="3" width="3" height="2" fill="#FFE5EC"/>
+        </svg>
+
+        <svg viewBox="0 0 16 24" shape-rendering="crispEdges" class="absolute bottom-[-2px] left-[62%] w-16 sm:w-28 h-auto origin-bottom" style="animation:h24Kite 6.5s ease-in-out 1s infinite">
+          <rect x="7" y="18" width="2" height="6" fill="#5C3A20"/><rect x="7" y="2" width="2" height="2" fill="#2D9B6C"/><rect x="5" y="4" width="6" height="3" fill="#2D9B6C"/><rect x="4" y="7" width="8" height="3" fill="#1F7D57"/><rect x="3" y="10" width="10" height="4" fill="#2D9B6C"/><rect x="2" y="14" width="12" height="4" fill="#17694A"/>
+        </svg>
+
+        <svg viewBox="0 0 22 24" shape-rendering="crispEdges" class="absolute bottom-[-2px] right-[3%] w-24 sm:w-36 h-auto origin-bottom" style="animation:h24Kite 5.8s ease-in-out 0.3s infinite">
+          <rect x="10" y="15" width="2" height="9" fill="#5C3A20"/><rect x="6" y="2" width="10" height="3" fill="#FFB3C6"/><rect x="3" y="5" width="16" height="4" fill="#FF8FAB"/><rect x="2" y="9" width="18" height="4" fill="#FB6F92"/><rect x="5" y="13" width="12" height="2" fill="#FF8FAB"/><rect x="12" y="4" width="3" height="2" fill="#FFE5EC"/>
+        </svg>
+
+        <span class="absolute bottom-0 h-3.5 w-1.5 bg-[#3E8A33]" style="left:19%"><span class="absolute -left-[3px] -top-[9px] size-3 shadow-[0_0_0_2px_#1c2a17] bg-[#FF8FB1]"></span><span class="absolute -top-[5px] left-px size-1 bg-[#FFE08A]"></span></span>
+        <span class="absolute bottom-0 h-3.5 w-1.5 bg-[#3E8A33]" style="left:32%"><span class="absolute -left-[3px] -top-[9px] size-3 shadow-[0_0_0_2px_#1c2a17] bg-[#FFFFFF]"></span><span class="absolute -top-[5px] left-px size-1 bg-[#FFE08A]"></span></span>
+        <span class="absolute bottom-0 h-3.5 w-1.5 bg-[#3E8A33]" style="left:48%"><span class="absolute -left-[3px] -top-[9px] size-3 shadow-[0_0_0_2px_#1c2a17] bg-[#FFD43B]"></span><span class="absolute -top-[5px] left-px size-1 bg-[#FFF8EC]"></span></span>
+        <span class="absolute bottom-0 h-3.5 w-1.5 bg-[#3E8A33]" style="left:75%"><span class="absolute -left-[3px] -top-[9px] size-3 shadow-[0_0_0_2px_#1c2a17] bg-[#FF8FB1]"></span><span class="absolute -top-[5px] left-px size-1 bg-[#FFE08A]"></span></span>
+        <span class="absolute bottom-0 h-3.5 w-1.5 bg-[#3E8A33]" style="left:86%"><span class="absolute -left-[3px] -top-[9px] size-3 shadow-[0_0_0_2px_#1c2a17] bg-[#FFFFFF]"></span><span class="absolute -top-[5px] left-px size-1 bg-[#FFE08A]"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9B. THẢM CỎ PIXEL & CHÂN TRANG ==================== -->
+  <footer class="relative w-full text-[#FFF1D6]">
+    <div aria-hidden="true" class="relative h-[30px] sm:h-[40px] border-t-4 border-[#1c2a17] bg-[#7CC243] shadow-[inset_0_-8px_0_#5FA232]">
+      <svg viewBox="0 0 120 6" preserveAspectRatio="none" shape-rendering="crispEdges" class="absolute inset-x-0 -top-[12px] w-full h-[14px] block">
+        <rect x="0" y="3" width="2" height="6" fill="#7CC243"/><rect x="2" y="2" width="2" height="6" fill="#7CC243"/><rect x="4" y="4" width="2" height="6" fill="#7CC243"/><rect x="6" y="1" width="2" height="6" fill="#7CC243"/><rect x="8" y="3" width="2" height="6" fill="#7CC243"/><rect x="10" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="12" y="3" width="2" height="6" fill="#7CC243"/><rect x="14" y="2" width="2" height="6" fill="#7CC243"/><rect x="16" y="4" width="2" height="6" fill="#7CC243"/><rect x="18" y="1" width="2" height="6" fill="#7CC243"/><rect x="20" y="3" width="2" height="6" fill="#7CC243"/><rect x="22" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="24" y="3" width="2" height="6" fill="#7CC243"/><rect x="26" y="2" width="2" height="6" fill="#7CC243"/><rect x="28" y="4" width="2" height="6" fill="#7CC243"/><rect x="30" y="1" width="2" height="6" fill="#7CC243"/><rect x="32" y="3" width="2" height="6" fill="#7CC243"/><rect x="34" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="36" y="3" width="2" height="6" fill="#7CC243"/><rect x="38" y="2" width="2" height="6" fill="#7CC243"/><rect x="40" y="4" width="2" height="6" fill="#7CC243"/><rect x="42" y="1" width="2" height="6" fill="#7CC243"/><rect x="44" y="3" width="2" height="6" fill="#7CC243"/><rect x="46" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="48" y="3" width="2" height="6" fill="#7CC243"/><rect x="50" y="2" width="2" height="6" fill="#7CC243"/><rect x="52" y="4" width="2" height="6" fill="#7CC243"/><rect x="54" y="1" width="2" height="6" fill="#7CC243"/><rect x="56" y="3" width="2" height="6" fill="#7CC243"/><rect x="58" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="60" y="3" width="2" height="6" fill="#7CC243"/><rect x="62" y="2" width="2" height="6" fill="#7CC243"/><rect x="64" y="4" width="2" height="6" fill="#7CC243"/><rect x="66" y="1" width="2" height="6" fill="#7CC243"/><rect x="68" y="3" width="2" height="6" fill="#7CC243"/><rect x="70" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="72" y="3" width="2" height="6" fill="#7CC243"/><rect x="74" y="2" width="2" height="6" fill="#7CC243"/><rect x="76" y="4" width="2" height="6" fill="#7CC243"/><rect x="78" y="1" width="2" height="6" fill="#7CC243"/><rect x="80" y="3" width="2" height="6" fill="#7CC243"/><rect x="82" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="84" y="3" width="2" height="6" fill="#7CC243"/><rect x="86" y="2" width="2" height="6" fill="#7CC243"/><rect x="88" y="4" width="2" height="6" fill="#7CC243"/><rect x="90" y="1" width="2" height="6" fill="#7CC243"/><rect x="92" y="3" width="2" height="6" fill="#7CC243"/><rect x="94" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="96" y="3" width="2" height="6" fill="#7CC243"/><rect x="98" y="2" width="2" height="6" fill="#7CC243"/><rect x="100" y="4" width="2" height="6" fill="#7CC243"/><rect x="102" y="1" width="2" height="6" fill="#7CC243"/><rect x="104" y="3" width="2" height="6" fill="#7CC243"/><rect x="106" y="2" width="2" height="6" fill="#7CC243"/>
+        <rect x="108" y="3" width="2" height="6" fill="#7CC243"/><rect x="110" y="2" width="2" height="6" fill="#7CC243"/><rect x="112" y="4" width="2" height="6" fill="#7CC243"/><rect x="114" y="1" width="2" height="6" fill="#7CC243"/><rect x="116" y="3" width="2" height="6" fill="#7CC243"/><rect x="118" y="2" width="2" height="6" fill="#7CC243"/>
+      </svg>
+    </div>
+
+    <div style="background:radial-gradient(#9C6A3E 2px,transparent 2.5px) 3px 6px/38px 30px,radial-gradient(#6E4526 2px,transparent 2.5px) 17px 34px/38px 30px,linear-gradient(180deg,#8A5A32 0 34%,#74482A 34% 70%,#5C3A20 70%)">
+      <div class="mx-auto flex max-w-[1400px] flex-col gap-7 px-5 sm:px-[clamp(24px,6vw,100px)] pb-10 pt-10 sm:pt-14">
+
+        <!-- Lưới 4 cột chân trang -->
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="flex min-w-0 flex-col gap-3.5">
+            <p class="m-0 text-2xl sm:text-3xl font-extrabold uppercase leading-[1.05] tracking-[-.01em] text-white [text-shadow:3px_3px_0_#2E1B0E]">
+              <span class="text-[#C6E88D]">SAFE</span><br/>CHOICE
+            </p>
+            <p class="m-0 text-sm leading-[1.6] text-[#F1DFC4]">
+              Nền tảng Giáo dục An toàn Học đường, Nhận diện Nguy cơ &amp; Mô phỏng Tình huống 3D Tương tác dành cho học sinh phổ thông.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="border-2 border-[#2E1B0E] bg-[#4F7FF5] px-2.5 py-1 h24-mono text-xs font-extrabold text-white">113 Công an</span>
+              <span class="border-2 border-[#2E1B0E] bg-[#F0573A] px-2.5 py-1 h24-mono text-xs font-extrabold text-white">114 Cứu hỏa</span>
+              <span class="border-2 border-[#2E1B0E] bg-[#1FB57E] px-2.5 py-1 h24-mono text-xs font-extrabold text-white">115 Cấp cứu</span>
+            </div>
+            <a href="mailto:support@safechoice.edu.vn" class="flex gap-2.5 break-all text-[13.5px] text-[#F1DFC4] hover:text-white">
+              <span aria-hidden="true" class="grid size-[22px] flex-none place-items-center border-2 border-[#2E1B0E] bg-[#FF9F0A] text-[11px] font-black text-[#141414]">@</span>
+              support@safechoice.edu.vn
+            </a>
+          </div>
+
+          <nav aria-label="Phân hệ học tập" class="flex flex-col gap-3">
+            <h2 class="m-0 text-[17px] font-extrabold text-white">Phân Hệ Học Tập</h2>
+            <a href="#explore-section" class="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C]">01. Khám phá — Cẩm nang An toàn</a>
+            <a href="#practice-section" class="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C]">02. Thực hành — Mô phỏng 3D</a>
+            <a href="#assessment-section" class="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C]">03. Đánh giá — Khảo sát Năng lực</a>
+            <a href="#report-section" class="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C]">Hồ sơ Học tập Cá nhân</a>
+          </nav>
+
+          <nav aria-label="Chuyên đề an toàn" class="flex flex-col gap-3">
+            <h2 class="m-0 text-[17px] font-extrabold text-white">Chuyên Đề Trọng Tâm</h2>
+            <button type="button" onclick="selectExploreCategory('fire')" class="text-left inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C] cursor-pointer">Phòng cháy chữa cháy &amp; Thoát nạn</button>
+            <button type="button" onclick="selectExploreCategory('electric')" class="text-left inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C] cursor-pointer">An toàn Điện trong Lớp học</button>
+            <button type="button" onclick="selectExploreCategory('lab')" class="text-left inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C] cursor-pointer">Quy tắc Phòng Thí Nghiệm</button>
+            <button type="button" onclick="selectExploreCategory('cyber')" class="text-left inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#FFF1D6] hover:text-[#FFC93C] cursor-pointer">An toàn Không gian mạng Học đường</button>
+          </nav>
+
+          <div class="flex min-w-0 flex-col gap-3.5">
+            <h2 class="m-0 text-[17px] font-extrabold text-white">Kiến Trúc &amp; Bảo Mật</h2>
+            <p class="m-0 text-sm leading-[1.6] text-[#F1DFC4]">
+              Học sinh truy cập ẩn danh không thu thập định danh cá nhân. Hệ thống chấm điểm xác thực và đồng bộ dữ liệu nghiên cứu an toàn.
+            </p>
+            <button type="button" onclick="openAdminPortal()" class="h24-cta flex items-stretch bg-[#141414] [--cta-shadow:#2E1B0E] cursor-pointer w-fit">
+              <span class="grid w-10 place-items-center bg-[#FF9F0A] text-sm font-black text-[#141414]">🔒</span>
+              <span class="px-4 py-2 text-xs sm:text-sm font-extrabold text-white">Mở Cổng Quản Trị Viên</span>
+            </button>
+          </div>
+        </div>
+
+        <div aria-hidden="true" class="h-1 bg-[repeating-linear-gradient(90deg,#4A2E1A_0_12px,transparent_12px_18px)]"></div>
+
+        <div class="grid items-start gap-8 lg:grid-cols-2">
+          <div class="flex min-w-0 flex-col gap-2">
+            <h2 class="m-0 text-[13px] font-bold uppercase tracking-[.12em] text-white">DỰ ÁN GIÁO DỤC AN TOÀN HỌC ĐƯỜNG — SAFE CHOICE</h2>
+            <p class="m-0 text-[13.5px] leading-[1.55] text-[#E4CDAE]">
+              Nội dung biên soạn tham chiếu quy chuẩn an toàn học đường hiện hành; các khung hiển thị số liệu được chuẩn hóa để kết nối trực tiếp với nguồn dữ liệu triển khai.
+            </p>
+          </div>
+
+          <div class="flex min-w-0 flex-col gap-2">
+            <h2 class="m-0 text-[13px] font-bold uppercase tracking-[.12em] text-white">CHÍNH SÁCH QUYỀN RIÊNG TƯ &amp; DỮ LIỆU</h2>
+            <ul class="m-0 grid list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2">
+              <li><button type="button" onclick="openInfoModal('Chính sách Ẩn danh Học sinh', 'SAFE CHOICE không yêu cầu học sinh đăng ký tài khoản, không thu thập họ tên, số điện thoại hay địa chỉ mạng. Mỗi phiên học sử dụng mã định danh ngẫu nhiên (VD: SC-4829K) để phục vụ thống kê cải tiến giáo dục.')" class="text-left text-[13.5px] text-[#E4CDAE] hover:text-white cursor-pointer">Bảo vệ quyền riêng tư học sinh</button></li>
+              <li><button type="button" onclick="openInfoModal('Cơ chế Nạp Số Liệu Trực Tiếp', 'Giao diện tách biệt hoàn toàn khỏi nguồn số liệu thống kê. Sau khi triển khai, dữ liệu từ Google Sheets được tự động nạp vào bảng thống kê trực tuyến.')" class="text-left text-[13.5px] text-[#E4CDAE] hover:text-white cursor-pointer">Cơ chế nạp số liệu trực tuyến</button></li>
+              <li><button type="button" onclick="openInfoModal('Xác thực Điểm Số Tự Động', 'Điểm thực hành mô phỏng 3D và bài kiểm tra được đối chiếu theo bảng quy tắc chuẩn hóa, đảm bảo tính khách quan và chính xác.')" class="text-left text-[13.5px] text-[#E4CDAE] hover:text-white cursor-pointer">Cơ chế xác thực điểm số</button></li>
+              <li><button type="button" onclick="openInfoModal('Đồng bộ Google Forms & Sheets', 'Dữ liệu khảo sát trước/sau và phản ánh nguy cơ trường học được chuẩn hóa trước khi ghi nhận vào bảng tính nghiên cứu.')" class="text-left text-[13.5px] text-[#E4CDAE] hover:text-white cursor-pointer">Quy trình đồng bộ Google Sheets</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <nav aria-label="Từ khóa chuyên môn" class="flex flex-col gap-3">
+          <h2 class="m-0 text-[12px] font-bold uppercase tracking-[.2em] text-[#C6E88D]">CHỦ ĐỀ AN TOÀN HỌC ĐƯỜNG</h2>
+          <ul id="seo-tags-list" class="m-0 flex list-none flex-wrap gap-2 p-0"></ul>
+        </nav>
+
+        <div class="border-t-2 border-dashed border-[#4A2E1A] pt-5 flex flex-col items-center gap-2">
+          <p class="m-0 text-center text-[12px] leading-[1.55] text-[#C9AD88] max-w-4xl">
+            SAFE CHOICE — Nền tảng Giáo dục An toàn Học đường &amp; Mô phỏng Tình huống 3D Tương tác. Trong trường hợp khẩn cấp thực tế, hãy báo ngay cho giáo viên/người lớn gần nhất và gọi 113 (Công an), 114 (Cứu hỏa), 115 (Cấp cứu).
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== CỔNG QUẢN TRỊ VIÊN BẢO MẬT ==================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-[210] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs overflow-y-auto">
+    <div class="modal-card relative w-full max-w-4xl border-[3px] border-[#141414] bg-[#FFF8EC] p-5 sm:p-7 shadow-[8px_8px_0_#141414] text-[#141414] my-auto">
+      <div class="flex items-center justify-between gap-4 border-b-[3px] border-[#141414] pb-3.5 mb-5">
+        <div>
+          <span class="h24-mono inline-block bg-[#141414] text-[#FF9F0A] text-[11px] font-extrabold px-2 py-0.5 uppercase tracking-wider mb-1">
+            SAFE CHOICE · CỔNG QUẢN TRỊ BẢO MẬT
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight">
+            Bảng Điều Khiển Quản Trị &amp; Phân Tích
+          </h3>
+        </div>
+        <button type="button" onclick="closeAdminPortal()" aria-label="Đóng Quản trị" class="grid size-9 place-items-center border-[2.5px] border-[#141414] bg-[#F0573A] text-white font-black text-base shadow-[3px_3px_0_#141414] cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- BƯỚC A: ĐĂNG NHẬP QUẢN TRỊ -->
+      <div id="admin-login-view" class="max-w-md mx-auto py-4">
+        <div class="border-[3px] border-[#141414] bg-white p-5 shadow-[5px_5px_0_#141414]">
+          <p class="text-xs font-bold text-slate-600 mb-4 leading-relaxed">
+            Khu vực dành riêng cho Ban Quản trị &amp; Giáo viên phụ trách. Vui lòng xác thực quyền truy cập:
+          </p>
+          <form id="admin-login-form" class="space-y-3.5">
+            <div>
+              <label class="block h24-mono text-[11px] font-extrabold uppercase mb-1">Email Quản Trị</label>
+              <input type="email" id="admin-email-input" value="admin@safechoice.edu.vn" required class="w-full h-11 border-2 border-[#141414] px-3 text-sm font-bold bg-[#FFF8EC]" />
+            </div>
+            <div>
+              <label class="block h24-mono text-[11px] font-extrabold uppercase mb-1">Mật Khẩu Xác Thực</label>
+              <input type="password" id="admin-pass-input" value="SafeChoice@2026" required class="w-full h-11 border-2 border-[#141414] px-3 text-sm font-bold bg-[#FFF8EC]" />
+            </div>
+            <p class="h24-mono text-[11px] text-[#17694A] font-bold">
+              * Tài khoản kiểm thử đã điền sẵn: admin@safechoice.edu.vn / SafeChoice@2026
+            </p>
+            <button type="submit" class="h24-cta w-full flex h-11 items-stretch bg-[#141414] cursor-pointer">
+              <span class="grid w-11 place-items-center bg-[#FF9F0A] text-base font-black text-[#141414]">→</span>
+              <span class="flex-1 flex items-center justify-center text-sm font-extrabold text-white">Đăng Nhập Quản Trị</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- BƯỚC B: KHÔNG GIAN LÀM VIỆC QUẢN TRỊ -->
+      <div id="admin-workspace-view" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchAdminTab('analytics')" id="adm-tab-analytics" class="adm-tab border-2 border-[#141414] px-3 py-1.5 text-xs font-extrabold uppercase bg-[#141414] text-white cursor-pointer">
+              1. Thống kê Phiên Thực
+            </button>
+            <button type="button" onclick="switchAdminTab('content')" id="adm-tab-content" class="adm-tab border-2 border-[#141414] px-3 py-1.5 text-xs font-extrabold uppercase bg-white text-[#141414] cursor-pointer">
+              2. Quản lý Kịch bản &amp; Nội dung
+            </button>
+            <button type="button" onclick="switchAdminTab('sync')" id="adm-tab-sync" class="adm-tab border-2 border-[#141414] px-3 py-1.5 text-xs font-extrabold uppercase bg-white text-[#141414] cursor-pointer">
+              3. Hàng đợi Google Sheets
+            </button>
+            <button type="button" onclick="switchAdminTab('audit')" id="adm-tab-audit" class="adm-tab border-2 border-[#141414] px-3 py-1.5 text-xs font-extrabold uppercase bg-white text-[#141414] cursor-pointer">
+              4. Nhật ký Bảo mật Hệ thống
+            </button>
+          </div>
+          <button type="button" onclick="logoutAdmin()" class="border-2 border-[#141414] bg-[#FDE5E0] text-[#C2410C] px-3 py-1.5 text-xs font-extrabold cursor-pointer">
+            Đăng xuất
+          </button>
+        </div>
+
+        <!-- Thẻ Quản trị 1: Thống kê -->
+        <div id="adm-panel-analytics" class="adm-panel space-y-4">
+          <div class="bg-[#EEF3E4] border-2 border-[#141414] p-3 text-xs font-bold text-[#17694A]">
+            ℹ️ Nguyên tắc minh bạch dữ liệu: Toàn bộ chỉ số dưới đây được tính trực tiếp từ dữ liệu tương tác thực tế trong trình duyệt hiện tại.
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="border-2 border-[#141414] bg-white p-3.5">
+              <span class="h24-mono text-[10px] font-bold uppercase text-slate-500">Phiên Hoạt Động</span>
+              <div id="adm-stat-session" class="h24-mono text-lg font-extrabold mt-1">SC-4829K</div>
+            </div>
+            <div class="border-2 border-[#141414] bg-white p-3.5">
+              <span class="h24-mono text-[10px] font-bold uppercase text-slate-500">Điểm 3D Đã Xác Thực</span>
+              <div id="adm-stat-3d" class="text-xl font-extrabold mt-1">0 điểm</div>
+            </div>
+            <div class="border-2 border-[#141414] bg-white p-3.5">
+              <span class="h24-mono text-[10px] font-bold uppercase text-slate-500">Điểm Nhận Diện &amp; Kiểm Tra</span>
+              <div id="adm-stat-test" class="text-xl font-extrabold mt-1">0 / 7</div>
+            </div>
+            <div class="border-2 border-[#141414] bg-white p-3.5">
+              <span class="h24-mono text-[10px] font-bold uppercase text-slate-500">Bản Ghi Chờ Đồng Bộ</span>
+              <div id="adm-stat-queue" class="text-xl font-extrabold mt-1">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thẻ Quản trị 2: Quản lý nội dung -->
+        <div id="adm-panel-content" class="adm-panel hidden space-y-4">
+          <div class="border-2 border-[#141414] bg-white p-4">
+            <h4 class="text-sm font-extrabold uppercase mb-3">Thêm Bước Hành Động Khẩn Cấp Mới (Cập nhật trực tiếp vào mục KHÁM PHÁ)</h4>
+            <form id="admin-add-checklist-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <select id="adm-new-cat" class="sm:col-span-4 border-2 border-[#141414] px-2.5 py-2 text-xs font-extrabold bg-[#FFF8EC]">
+                <option value="fire">01. Cháy nổ &amp; Thoát hiểm</option>
+                <option value="electric">02. An toàn Điện</option>
+                <option value="lab">03. Phòng Thí Nghiệm</option>
+                <option value="campus">04. Thiên tai &amp; Sân trường</option>
+                <option value="cyber">05. Không gian mạng</option>
+              </select>
+              <input type="text" id="adm-new-step-text" required placeholder="Nhập nội dung bước hành động an toàn mới..." class="sm:col-span-6 border-2 border-[#141414] px-3 py-2 text-xs font-semibold" />
+              <button type="submit" class="sm:col-span-2 bg-[#1FB57E] border-2 border-[#141414] font-extrabold text-xs py-2 text-[#141414] cursor-pointer">
+                + Thêm
+              </button>
+            </form>
+          </div>
+          <div class="border-2 border-[#141414] bg-white p-4">
+            <h4 class="text-sm font-extrabold uppercase mb-2">Danh sách Kịch bản Mô phỏng 3D Đang Kích Hoạt</h4>
+            <ul class="space-y-2 text-xs font-bold">
+              <li class="flex items-center justify-between p-2.5 bg-[#EEF3E4] border border-[#141414]">
+                <span>Kịch bản 01: Sự cố chập điện &amp; ổ cắm quá tải tại phòng học (Mô phỏng 3D)</span>
+                <span class="h24-mono bg-[#7CC243] px-2 py-0.5 border border-[#141414]">ĐANG BẬT</span>
+              </li>
+              <li class="flex items-center justify-between p-2.5 bg-[#EEF3E4] border border-[#141414]">
+                <span>Kịch bản 02: Tràn đổ hóa chất axit &amp; vòi rửa mắt khẩn cấp phòng thí nghiệm (Mô phỏng 3D)</span>
+                <span class="h24-mono bg-[#7CC243] px-2 py-0.5 border border-[#141414]">ĐANG BẬT</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Thẻ Quản trị 3: Hàng đợi đồng bộ Google Sheets -->
+        <div id="adm-panel-sync" class="adm-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase">Nhật ký Dữ Liệu Đồng Bộ Google Sheets / Forms</span>
+            <button type="button" onclick="flushSyncQueue()" class="bg-[#FF9F0A] border-2 border-[#141414] px-3 py-1.5 text-xs font-extrabold cursor-pointer">
+              Đồng bộ thủ công ngay
+            </button>
+          </div>
+          <div id="adm-sync-list" class="max-h-60 overflow-y-auto space-y-2 border-2 border-[#141414] bg-white p-3 text-xs">
+            <p class="text-slate-500 italic">Chưa có bản ghi nào được đẩy vào hàng đợi.</p>
+          </div>
+        </div>
+
+        <!-- Thẻ Quản trị 4: Nhật ký bảo mật -->
+        <div id="adm-panel-audit" class="adm-panel hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+            <div class="p-2.5 bg-[#EEF3E4] border-2 border-[#141414]">✓ Quyền truy cập: Học sinh gửi ẩn danh</div>
+            <div class="p-2.5 bg-[#EEF3E4] border-2 border-[#141414]">✓ Chấm điểm: Đã xác thực tự động</div>
+            <div class="p-2.5 bg-[#EEF3E4] border-2 border-[#141414]">✓ Bảo mật: Không thu thập thông tin cá nhân</div>
+          </div>
+          <div id="adm-audit-list" class="max-h-56 overflow-y-auto space-y-1.5 border-2 border-[#141414] bg-[#141414] text-[#C6E88D] p-3 h24-mono text-[11px]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HỘP THOẠI THÔNG TIN ==================== -->
+  <div id="tid-modal" class="hidden fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="modal-card relative w-full max-w-lg border-[3px] border-[#141414] bg-[#FFF8EC] p-6 sm:p-7 shadow-[8px_8px_0_#141414] text-[#141414]">
+      <div class="flex items-start justify-between gap-4 border-b-[3px] border-[#141414] pb-3.5 mb-4">
+        <div>
+          <span id="modal-badge" class="h24-mono inline-block bg-[#141414] text-[#FF9F0A] text-[11px] font-extrabold px-2 py-0.5 uppercase tracking-wider mb-1.5">
+            SAFE CHOICE
+          </span>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight leading-tight">
+            Thông tin
+          </h3>
+        </div>
+        <button type="button" onclick="closeInfoModal()" aria-label="Đóng" class="grid size-9 place-items-center border-[2.5px] border-[#141414] bg-[#F0573A] text-white font-black text-base shadow-[3px_3px_0_#141414] cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm sm:text-[15px] font-semibold leading-relaxed text-[#2A2622] whitespace-pre-line mb-6"></div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeInfoModal()" class="h24-cta flex items-stretch bg-[#141414] cursor-pointer">
+          <span class="grid w-9 place-items-center bg-[#FF9F0A] text-base font-black text-[#141414]">✓</span>
+          <span class="px-4 py-2 text-xs sm:text-sm font-extrabold text-white">Đã hiểu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== THÔNG BÁO NỔI (TOAST) ==================== -->
+  <div id="tid-toast" class="fixed bottom-5 right-5 z-[250] translate-y-24 opacity-0 pointer-events-none transition-all duration-300 border-[3px] border-[#141414] bg-[#7CC243] text-[#141414] px-4 py-3 shadow-[5px_5px_0_#141414] flex items-center gap-3 max-w-sm">
+    <span class="grid size-7 place-items-center bg-[#141414] text-[#FFE08A] font-black text-sm shrink-0">✓</span>
+    <p id="toast-message" class="text-xs sm:text-sm font-extrabold leading-snug">Thành công!</p>
+  </div>
+
+  <!-- ==================== MÃ XỬ LÝ TƯƠNG TÁC & MÔ PHỎNG 3D ==================== -->
+  <script>
+    // =========================================================================
+    // 1. TRẠNG THÁI PHIÊN HỌC SINH ẨN DANH
+    // =========================================================================
+    const appState = {
+      sessionId: 'SC-' + Math.floor(1000 + Math.random() * 9000) + 'K',
+      grade: 'THPT',
+      activeExploreCat: 'fire',
+      checkedSteps: {},
+      sim: {
+        scenarioKey: 'classroom',
+        step: 1,
+        score: 0,
+        completedScenarios: {},
+        inspectedHotspots: new Set()
+      },
+      assessment: {
+        pre: {},
+        post: {},
+        diagramHazardsFound: new Set(),
+        testScore: 0,
+        testSubmitted: false
+      },
+      syncQueue: [],
+      auditLogs: [
+        `[${new Date().toLocaleTimeString('vi-VN')}] KHỞI_TẠO_HỆ_THỐNG: SAFE CHOICE đã sẵn sàng (Chế độ ẩn danh an toàn)`
+      ],
+      isAdminAuthenticated: false
+    };
+
+    // =========================================================================
+    // HÀM NẠP SỐ LIỆU THỰC TẾ KHI TRIỂN KHAI (window.renderVerifiedMetrics)
+    // =========================================================================
+    window.renderVerifiedMetrics = function(data) {
+      if (!data) return;
+      const badge = document.getElementById('metrics-connection-badge');
+      if (badge) {
+        badge.textContent = 'DỮ LIỆU TRỰC TIẾP';
+        badge.classList.remove('bg-[#FFE08A]', 'text-[#141414]');
+        badge.classList.add('bg-[#1FB57E]', 'text-white');
+      }
+      if (data.sourceCite) {
+        document.getElementById('metrics-source-cite').textContent = `Nguồn: ${data.sourceCite}`;
+      }
+      if (Array.isArray(data.kpis)) {
+        data.kpis.slice(0, 2).forEach((kpi, i) => {
+          const idx = i + 1;
+          if (kpi.label) document.getElementById(`metric-kpi-${idx}-label`).textContent = kpi.label;
+          if (kpi.value !== undefined) document.getElementById(`metric-kpi-${idx}-value`).textContent = kpi.value;
+          if (kpi.sub) document.getElementById(`metric-kpi-${idx}-sub`).textContent = kpi.sub;
+        });
+      }
+      if (Array.isArray(data.bars)) {
+        data.bars.slice(0, 3).forEach((bar, i) => {
+          const idx = i + 1;
+          if (bar.label) document.getElementById(`metric-bar-${idx}-label`).textContent = bar.label;
+          if (bar.displayValue !== undefined) {
+            const valEl = document.getElementById(`metric-bar-${idx}-val`);
+            valEl.textContent = bar.displayValue;
+            valEl.classList.remove('text-slate-500');
+            valEl.classList.add('text-[#141414]');
+          }
+          if (typeof bar.percent === 'number') {
+            const clamped = Math.max(0, Math.min(100, bar.percent));
+            document.getElementById(`metric-bar-${idx}-fill`).style.width = `${clamped}%`;
+          }
+        });
+      }
+    };
+
+    function updateSessionUI() {
+      document.getElementById('nav-session-id').textContent = appState.sessionId;
+      document.getElementById('dropdown-session-code').textContent = appState.sessionId;
+      document.getElementById('nav-session-grade').textContent = `Ẩn danh · ${appState.grade}`;
+      document.getElementById('pre-session-ref').textContent = appState.sessionId;
+      document.getElementById('report-session-badge').textContent = `MÃ PHIÊN: ${appState.sessionId}`;
+      document.getElementById('adm-stat-session').textContent = appState.sessionId;
+    }
+
+    function resetStudentSession() {
+      appState.sessionId = 'SC-' + Math.floor(1000 + Math.random() * 9000) + 'K';
+      appState.sim.score = 0;
+      appState.sim.completedScenarios = {};
+      appState.assessment.pre = {};
+      appState.assessment.post = {};
+      appState.assessment.diagramHazardsFound.clear();
+      appState.assessment.testScore = 0;
+      appState.assessment.testSubmitted = false;
+      updateSessionUI();
+      updateIndividualReport();
+      resetCurrentScenario();
+      addAuditLog(`TẠO_PHIÊN_MỚI: Mã phiên học sinh ẩn danh ${appState.sessionId}`);
+      showToast(`Đã tạo mã phiên ẩn danh mới: ${appState.sessionId}`);
+    }
+
+    function setStudentGrade(grade) {
+      appState.grade = grade;
+      document.getElementById('grade-btn-thcs').classList.toggle('bg-[#FF9F0A]', grade === 'THCS');
+      document.getElementById('grade-btn-thcs').classList.toggle('bg-white', grade !== 'THCS');
+      document.getElementById('grade-btn-thpt').classList.toggle('bg-[#FF9F0A]', grade === 'THPT');
+      document.getElementById('grade-btn-thpt').classList.toggle('bg-white', grade !== 'THPT');
+      updateSessionUI();
+      showToast(`Đã cập nhật cấp học: ${grade}`);
+    }
+
+    function addAuditLog(entry) {
+      const ts = new Date().toLocaleTimeString('vi-VN');
+      appState.auditLogs.unshift(`[${ts}] ${entry}`);
+      renderAdminAuditLogs();
+    }
+
+    // =========================================================================
+    // 2. THANH ĐIỀU HƯỚNG & HỘP THOẠI
+    // =========================================================================
+    const navbar = document.getElementById('top-navbar');
+    const navBrandText = document.getElementById('nav-brand-text');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 36) {
+        navbar.classList.remove('bg-transparent', 'py-4', 'sm:py-5');
+        navbar.classList.add('bg-white/95', 'backdrop-blur-md', 'py-2.5', 'border-b-[3px]', 'border-[#141414]', 'shadow-sm');
+        navBrandText.classList.remove('text-white', 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]');
+        navBrandText.classList.add('text-[#141414]');
+        navBrandText.querySelector('span').classList.remove('text-[#FFE08A]');
+        navBrandText.querySelector('span').classList.add('text-[#6A8042]');
+      } else {
+        navbar.classList.add('bg-transparent', 'py-4', 'sm:py-5');
+        navbar.classList.remove('bg-white/95', 'backdrop-blur-md', 'py-2.5', 'border-b-[3px]', 'border-[#141414]', 'shadow-sm');
+        navBrandText.classList.add('text-white', 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]');
+        navBrandText.classList.remove('text-[#141414]');
+        navBrandText.querySelector('span').classList.add('text-[#FFE08A]');
+        navBrandText.querySelector('span').classList.remove('text-[#6A8042]');
+      }
+    });
+
+    document.getElementById('session-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('session-menu').classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('session-menu');
+      const btn = document.getElementById('session-btn');
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('verified-source-btn').addEventListener('click', () => {
+      openInfoModal(
+        'Khung Dữ Liệu & Quy Chuẩn',
+        '• Kiến trúc tách biệt hoàn toàn giao diện hiển thị và nguồn dữ liệu khảo sát.\n• Khi kết nối với Google Forms & Google Sheets, các số liệu thực tế được tự động nạp vào Bảng Số Liệu An Toàn Học Đường.\n• Nội dung hướng dẫn bám sát quy chuẩn an toàn học đường Việt Nam.'
+      );
+    });
+
+    // =========================================================================
+    // 3. PHÂN HỆ KHÁM PHÁ & DANH SÁCH HÀNH ĐỘNG KHẨN CẤP
+    // =========================================================================
+    const exploreCatalog = {
+      fire: {
+        badge: 'NHÓM 01 · PCCC & THOÁT HIỂM',
+        badgeColor: '#4F7FF5',
+        legalRef: 'Tham chiếu: Luật PCCC & QCVN 06:2022/BXD',
+        title: 'Quy tắc P.A.S.S & Kỹ năng thoát hiểm khi có khói lửa',
+        summary: 'Trong môi trường lớp học tập trung đông học sinh, khói độc (CO, HCl) lan nhanh lên trần nhà và gây ngạt trước khi lửa lan tới. Nắm vững quy trình báo động, ngắt nguồn điện và di chuyển cúi thấp giúp bảo toàn tính mạng.',
+        principles: [
+          { tag: 'QUY TẮC P.A.S.S', text: 'Rút chốt hãm → Hướng vòi vào gốc lửa → Bóp cò van → Quét ngang đám cháy.' },
+          { tag: 'CÚI THẤP NGƯỜI', text: 'Khói độc bốc lên cao; luôn cúi thấp người sát sàn và dùng khăn/áo ẩm che mũi miệng.' },
+          { tag: 'ĐI THANG BỘ', text: 'Tuyệt đối không dùng thang máy; không quay lại lấy cặp sách; tập kết tại sân trường.' }
+        ],
+        checklist: [
+          'Xác định vị trí 2 lối thoát nạn gần lớp học nhất và vị trí đặt bình chữa cháy trên hành lang.',
+          'Hô hoán báo động lớn và nhấn chuông báo cháy khẩn cấp ngay khi phát hiện khói hoặc lửa.',
+          'Ngắt cầu dao điện khu vực trước khi sử dụng bình khí CO₂ hoặc bình bột ABC.',
+          'Di chuyển theo hàng một sát tường xuống cầu thang bộ, giữ bình tĩnh không xô đẩy.'
+        ]
+      },
+      electric: {
+        badge: 'NHÓM 02 · AN TOÀN ĐIỆN HỌC ĐƯỜNG',
+        badgeColor: '#1FB57E',
+        legalRef: 'Tham chiếu: Thông tư 18/2023/TT-BGDĐT & QCVN QTĐ-8',
+        title: 'Phòng ngừa quá tải ổ cắm & Xử lý sự cố điện giật',
+        summary: 'Sử dụng đồng thời nhiều thiết bị công suất lớn trên một ổ cắm nối dài hoặc để nước tiếp xúc với ổ điện là nguyên nhân phổ biến gây chập cháy tại lớp học.',
+        principles: [
+          { tag: 'KHÔNG DÙNG NƯỚC', text: 'Nước dẫn điện: tuyệt đối không hắt nước vào thiết bị điện đang cháy khi chưa cắt cầu dao.' },
+          { tag: 'NGẮT CẦU DAO', text: 'Ngắt cầu dao tổng (Aptomat) trước khi tiếp cận hiện trường có tia lửa hoặc dây đứt.' },
+          { tag: 'VẬT CÁCH ĐIỆN', text: 'Không chạm tay trần vào người bị điện giật; dùng gậy gỗ khô/nhựa khô tách nguồn điện.' }
+        ],
+        checklist: [
+          'Kiểm tra vỏ dây dẫn quạt, máy chiếu, ổ cắm; báo ngay giáo viên nếu thấy nứt vỡ hoặc có mùi khét.',
+          'Không đặt chai nước, bình hoa hoặc vật liệu dễ cháy (rèm, giấy) sát ổ cắm điện.',
+          'Ngắt cầu dao phòng học trước khi dập lửa bằng bình chữa cháy khí CO₂.',
+          'Gọi cấp cứu 115 và nhân viên y tế trường ngay nếu có người tiếp xúc nguồn điện.'
+        ]
+      },
+      lab: {
+        badge: 'NHÓM 03 · AN TOÀN PHÒNG THÍ NGHIỆM',
+        badgeColor: '#FBBD2E',
+        legalRef: 'Tham chiếu: Quy chế An toàn Thực hành Thí nghiệm BGDĐT',
+        title: 'Bảo hộ cá nhân & Sơ cứu tràn đổ hóa chất',
+        summary: 'Thực hành Hóa - Sinh đòi hỏi tuân thủ nghiêm ngặt quy tắc bảo hộ mắt, da và quy trình xử lý khi hóa chất bắn hoặc tràn đổ.',
+        principles: [
+          { tag: 'ĐỒ BẢO HỘ', text: 'Luôn đeo kính bảo hộ, găng tay và áo blouse; buộc gọn tóc trước khi thao tác.' },
+          { tag: 'RỬA 15 PHÚT', text: 'Khi hóa chất bắn vào mắt/da, xả nước sạch liên tục tối thiểu 15 phút tại vòi khẩn cấp.' },
+          { tag: 'KHÔNG TRUNG HÒA', text: 'Không tự ý đổ axit/bazơ trực tiếp lên da để trung hòa vì phản ứng tỏa nhiệt gây bỏng sâu.' }
+        ],
+        checklist: [
+          'Đọc kỹ nhãn hóa chất và hướng dẫn thí nghiệm của giáo viên trước khi mở nắp lọ.',
+          'Khi pha loãng axit sunfuric đặc, luôn rót từ từ axit vào nước (tuyệt đối không làm ngược lại).',
+          'Báo ngay cho giáo viên phụ trách khi làm vỡ dụng cụ thủy tinh hoặc tràn đổ hóa chất.',
+          'Ghi nhớ vị trí vòi rửa mắt khẩn cấp, bình chữa cháy và hộp sơ cứu trong phòng thí nghiệm.'
+        ]
+      },
+      campus: {
+        badge: 'NHÓM 04 · THIÊN TAI & AN TOÀN SÂN TRƯỜNG',
+        badgeColor: '#F0573A',
+        legalRef: 'Tham chiếu: Thông tư 18/2023/TT-BGDĐT & Ban Chỉ huy PCTT',
+        title: 'Ứng phó giông sét, mưa bão & Sơ cứu chấn thương',
+        summary: 'Trong mùa mưa bão, học sinh cần tránh xa cây cổ thụ, cột điện, khu vực ngập nước và nắm vững kỹ năng sơ cứu chấn thương phần mềm khi vận động.',
+        principles: [
+          { tag: 'TRÁNH GIÔNG SÉT', text: 'Rời khỏi sân bóng, bể bơi ngay khi có sấm sét; không trú mưa dưới gốc cây to.' },
+          { tag: 'VÙNG NGẬP NƯỚC', text: 'Tránh xa cột đèn, tủ điện ngoài trời và hố ga mất nắp khi sân trường ngập nước.' },
+          { tag: 'SƠ CỨU BAN ĐẦU', text: 'Cố định tạm thời vùng nghi gãy xương, cầm máu bằng gạc sạch và báo y tế học đường.' }
+        ],
+        checklist: [
+          'Di chuyển ngay vào phòng học kiên cố và đóng chặt cửa kính khi có cảnh báo giông lốc.',
+          'Không chạy nhảy trên hành lang trơn trượt hoặc leo trèo lan can tầng cao.',
+          'Báo ngay cho bảo vệ/giáo viên nếu phát hiện cành cây gãy treo lơ lửng hoặc nắp cống hở.',
+          'Không tự ý di chuyển nạn nhân nghi chấn thương cột sống/cổ khi chưa có nhân viên y tế.'
+        ]
+      },
+      cyber: {
+        badge: 'NHÓM 05 · AN TOÀN KHÔNG GIAN MẠNG',
+        badgeColor: '#9B5DE5',
+        legalRef: 'Tham chiếu: Luật An ninh mạng & Luật Trẻ em',
+        title: 'Phòng chống lừa đảo trực tuyến & Bắt nạt học đường',
+        summary: 'Bảo vệ tài khoản số, dữ liệu cá nhân và xây dựng văn hóa ứng xử văn minh, biết tìm kiếm sự hỗ trợ khi gặp rủi ro trên mạng.',
+        principles: [
+          { tag: 'BẢO MẬT 2 LỚP', text: 'Bật xác thực 2 bước; không chia sẻ mật khẩu hay mã xác nhận cho bất kỳ ai.' },
+          { tag: 'KIỂM CHỨNG TIN', text: 'Không bấm vào đường dẫn lạ mạo danh nhà trường, cuộc thi hay nhận thưởng.' },
+          { tag: 'LƯU BẰNG CHỨNG', text: 'Chụp màn hình tin nhắn đe dọa/bắt nạt và báo ngay cho cha mẹ, thầy cô hoặc tổng đài 111.' }
+        ],
+        checklist: [
+          'Thiết lập quyền riêng tư cho tài khoản mạng xã hội, không công khai địa chỉ nhà hay lịch trình cá nhân.',
+          'Kiểm tra kỹ địa chỉ trang web trước khi đăng nhập bất kỳ biểu mẫu trực tuyến nào.',
+          'Không chia sẻ hình ảnh riêng tư của bản thân hoặc bạn bè khi chưa được sự đồng ý.',
+          'Liên hệ Tổng đài Quốc gia Bảo vệ Trẻ em (111) hoặc Ban Tư vấn Tâm lý học đường khi cần hỗ trợ.'
+        ]
+      }
+    };
+
+    function selectExploreCategory(catKey) {
+      if (!exploreCatalog[catKey]) return;
+      appState.activeExploreCat = catKey;
+      const data = exploreCatalog[catKey];
+
+      document.querySelectorAll('.explore-tab').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-cat') === catKey;
+        btn.classList.toggle('bg-[#141414]', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('bg-white', !isCurrent);
+        btn.classList.toggle('text-[#141414]', !isCurrent);
+      });
+
+      const badge = document.getElementById('explore-cat-badge');
+      badge.textContent = data.badge;
+      badge.style.backgroundColor = data.badgeColor;
+      badge.style.color = catKey === 'lab' ? '#141414' : '#FFFFFF';
+
+      document.getElementById('explore-legal-ref').textContent = data.legalRef;
+      document.getElementById('explore-module-title').textContent = data.title;
+      document.getElementById('explore-module-summary').textContent = data.summary;
+
+      const principlesGrid = document.getElementById('explore-principles-grid');
+      principlesGrid.innerHTML = data.principles.map((p) => `
+        <div class="border-2 border-[#141414] bg-[#FFF8EC] p-3">
+          <span class="h24-mono inline-block bg-[#141414] text-[#FFE08A] text-[10px] font-extrabold px-2 py-0.5 mb-1.5">${p.tag}</span>
+          <p class="text-xs font-semibold text-[#141414] leading-snug">${p.text}</p>
+        </div>
+      `).join('');
+
+      renderExploreChecklist();
+      const exploreEl = document.getElementById('explore-section');
+      if (exploreEl && window.event && window.event.type === 'click' && !window.event.target.classList.contains('explore-tab')) {
+        exploreEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderExploreChecklist() {
+      const catKey = appState.activeExploreCat;
+      const items = exploreCatalog[catKey].checklist;
+      const container = document.getElementById('explore-checklist-items');
+      let checkedCount = 0;
+
+      container.innerHTML = items.map((text, idx) => {
+        const key = `${catKey}_${idx}`;
+        const isChecked = !!appState.checkedSteps[key];
+        if (isChecked) checkedCount++;
+        return `
+          <label onclick="toggleChecklistItem('${key}')" class="flex items-start gap-3 border-2 border-[#141414] ${isChecked ? 'bg-[#EEF3E4]' : 'bg-white'} p-2.5 cursor-pointer transition-colors">
+            <span class="mt-0.5 grid size-5 shrink-0 place-items-center border-2 border-[#141414] ${isChecked ? 'bg-[#1FB57E] text-white' : 'bg-white text-transparent'} font-black text-xs">✓</span>
+            <span class="text-xs sm:text-[13px] font-bold text-[#141414] leading-snug">${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('checklist-progress-badge').textContent = `${checkedCount}/${items.length} bước`;
+    }
+
+    function toggleChecklistItem(key) {
+      appState.checkedSteps[key] = !appState.checkedSteps[key];
+      renderExploreChecklist();
+    }
+
+    // =========================================================================
+    // 4. HỆ THỐNG MÔ PHỎNG TÌNH HUỐNG 3D TƯƠNG TÁC (THREE.JS)
+    // =========================================================================
+    const simScenarios = {
+      classroom: {
+        title: 'BỐI CẢNH: PHÒNG HỌC 10A2 · CẢNH BÁO KHÓI ĐIỆN',
+        hotspots: [
+          { id: 'hs_outlet', label: 'Ổ cắm quá tải bốc khói', pos: [-1.4, 0.9, -1.2], detail: 'Ổ cắm nối dài cắm đồng thời quạt, máy chiếu và ấm đun nước đang chảy vỏ nhựa.', points: 15 },
+          { id: 'hs_curtain', label: 'Rèm vải sát ổ điện', pos: [-2.3, 1.8, -2.0], detail: 'Rèm cửa vải tổng hợp treo ngay phía trên ổ điện dễ bắt lửa lan nhanh.', points: 15 },
+          { id: 'hs_water', label: 'Chai nước cạnh dây điện', pos: [-0.6, 0.85, -1.1], detail: 'Nước đổ vào ổ điện hở sẽ gây phóng điện và điện giật diện rộng.', points: 10 }
+        ],
+        steps: {
+          1: {
+            badge: 'BƯỚC 1 / 2 · NHẬN DIỆN & XỬ LÝ BAN ĐẦU',
+            title: 'Ổ cắm đa năng góc lớp đang bốc khói khét và phát tia lửa điện!',
+            desc: 'Quan sát mô hình 3D bên trái (bấm vào các điểm nóng để kiểm tra hiện trường), sau đó chọn hành động ứng phó an toàn nhất:',
+            choices: [
+              {
+                label: 'A. Hô hoán cảnh báo, ngắt cầu dao tổng phòng học và dùng bình khí CO₂ dập lửa',
+                delta: 35,
+                outcome: 'safe',
+                anim: 'extinguish',
+                feedback: 'Chính xác! Ngắt nguồn điện trước loại bỏ nguy cơ điện giật; khí CO₂ dập cháy thiết bị điện an toàn.',
+                nextStep: 2
+              },
+              {
+                label: 'B. Lấy ca nước ở bàn giáo viên hắt thẳng vào ổ cắm đang bốc khói',
+                delta: -20,
+                outcome: 'danger',
+                anim: 'arc',
+                feedback: 'Cực kỳ nguy hiểm! Nước dẫn điện gây phóng hồ quang và điện giật cho người xử lý.',
+                nextStep: 2
+              },
+              {
+                label: 'C. Dùng tay trần rút phích cắm đang nóng chảy ra khỏi ổ điện',
+                delta: -15,
+                outcome: 'danger',
+                anim: 'arc',
+                feedback: 'Nguy hiểm! Vỏ nhựa nóng chảy làm lộ lõi đồng mang điện, chạm tay trần gây điện giật.',
+                nextStep: 2
+              }
+            ]
+          },
+          2: {
+            badge: 'BƯỚC 2 / 2 · THOÁT HIỂM & BÁO CÁO',
+            title: 'Khói vẫn tích tụ ở hành lang tầng 2. Bạn hướng dẫn cả lớp sơ tán như thế nào?',
+            desc: 'Chọn phương án di chuyển xuống điểm tập kết an toàn tại sân trường:',
+            choices: [
+              {
+                label: 'A. Cúi thấp người sát sàn, dùng khăn/áo ẩm che mũi miệng, đi theo cầu thang bộ và báo giáo viên/bảo vệ',
+                delta: 25,
+                outcome: 'safe',
+                anim: 'clear',
+                feedback: 'Xuất sắc! Không khí sạch nằm sát sàn nhà; thoát hiểm bằng thang bộ đảm bảo an toàn tuyệt đối.',
+                nextStep: null
+              },
+              {
+                label: 'B. Quay lại bàn học thu gom cặp sách và chen lấn chạy ra cửa',
+                delta: 0,
+                outcome: 'warn',
+                anim: 'smoke',
+                feedback: 'Chậm trễ và dễ gây ùn tắc cửa thoát hiểm. Tính mạng luôn ưu tiên trên tài sản cá nhân.',
+                nextStep: null
+              }
+            ]
+          }
+        }
+      },
+      lab: {
+        title: 'BỐI CẢNH: PHÒNG THÍ NGHIỆM HÓA · SỰ CỐ TRÀN AXIT LOÃNG',
+        hotspots: [
+          { id: 'hs_spill', label: 'Vũng dung dịch axit tràn', pos: [-1.2, 0.85, -1.2], detail: 'Cốc thủy tinh chứa dung dịch H₂SO₄ loãng bị đổ trên bàn thực hành.', points: 20 },
+          { id: 'hs_eyewash', label: 'Vòi rửa khẩn cấp góc phòng', pos: [2.0, 1.4, -2.0], detail: 'Nguồn nước sạch áp lực nhẹ dùng để xả rửa hóa chất dính trên da/mắt.', points: 20 }
+        ],
+        steps: {
+          1: {
+            badge: 'BƯỚC 1 / 1 · SƠ CỨU & CÔ LẬP HÓA CHẤT',
+            title: 'Dung dịch axit loãng bị đổ lên bàn và bắn vào mu bàn tay bạn học bên cạnh!',
+            desc: 'Kiểm tra điểm nóng trên mô hình 3D và chọn quy trình sơ cứu chuẩn xác nhất:',
+            choices: [
+              {
+                label: 'A. Báo ngay cho giáo viên, đưa bạn tới vòi nước sạch xả liên tục lên vùng da bị bắn tối thiểu 15 phút',
+                delta: 60,
+                outcome: 'safe',
+                anim: 'clear',
+                feedback: 'Chính xác! Rửa trôi bằng nhiều nước sạch ngay lập tức giúp giảm nồng độ axit và ngăn bỏng sâu.',
+                nextStep: null
+              },
+              {
+                label: 'B. Đổ trực tiếp dung dịch kiềm đặc (NaOH) lên tay bạn để trung hòa axit',
+                delta: -25,
+                outcome: 'danger',
+                anim: 'arc',
+                feedback: 'Sai lầm nghiêm trọng! Phản ứng trung hòa tỏa nhiệt mạnh trên da và kiềm đặc gây bỏng ăn mòn.',
+                nextStep: null
+              }
+            ]
+          }
+        }
+      }
+    };
+
+    let threeState = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      smokeMesh: null,
+      sparkLight: null,
+      hotspotMeshes: [],
+      animMode: 'smoke',
+      camAngle: { theta: 0, phi: 0.35, radius: 6.2 },
+      isDragging: false,
+      prevPointer: { x: 0, y: 0 }
+    };
+
+    function initThreeEngine() {
+      const container = document.getElementById('sim-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x161a44);
+
+      const camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.insertBefore(renderer.domElement, container.firstChild);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xfff8ec, 1.0);
+      dirLight.position.set(5, 8, 5);
+      scene.add(dirLight);
+
+      const sparkLight = new THREE.PointLight(0xff9f0a, 1.6, 5);
+      sparkLight.position.set(-1.4, 1.0, -1.0);
+      scene.add(sparkLight);
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.85 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 4, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0xfff8ec })
+      );
+      backWall.position.set(0, 2, -3);
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, 4, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfff8ec })
+      );
+      leftWall.position.set(-4.9, 2, 0);
+      scene.add(leftWall);
+
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 1.5, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x17694a })
+      );
+      board.position.set(0.5, 2.1, -2.85);
+      scene.add(board);
+
+      const deskTop = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, 0.12, 1.05),
+        new THREE.MeshStandardMaterial({ color: 0x8a5a32 })
+      );
+      deskTop.position.set(-1.3, 0.72, -1.3);
+      scene.add(deskTop);
+
+      const hazardProp = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.1, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0xf0573a })
+      );
+      hazardProp.position.set(-1.4, 0.82, -1.2);
+      scene.add(hazardProp);
+
+      const curtain = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 2.3, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x4f7ff5 })
+      );
+      curtain.position.set(-2.5, 1.8, -2.6);
+      scene.add(curtain);
+
+      const eyewashStation = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 1.4, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0x1fb57e })
+      );
+      eyewashStation.position.set(2.1, 0.8, -2.4);
+      scene.add(eyewashStation);
+
+      const smokeMesh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.35, 1),
+        new THREE.MeshStandardMaterial({ color: 0x555555, transparent: true, opacity: 0.7 })
+      );
+      smokeMesh.position.set(-1.4, 1.25, -1.2);
+      scene.add(smokeMesh);
+
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.renderer = renderer;
+      threeState.smokeMesh = smokeMesh;
+      threeState.sparkLight = sparkLight;
+
+      updateCameraPosition();
+
+      const domEl = renderer.domElement;
+      const startDrag = (x, y) => {
+        threeState.isDragging = true;
+        threeState.prevPointer = { x, y };
+      };
+      const moveDrag = (x, y) => {
+        if (!threeState.isDragging) return;
+        const dx = x - threeState.prevPointer.x;
+        const dy = y - threeState.prevPointer.y;
+        threeState.prevPointer = { x, y };
+        threeState.camAngle.theta -= dx * 0.008;
+        threeState.camAngle.phi = Math.max(0.18, Math.min(1.15, threeState.camAngle.phi + dy * 0.008));
+        updateCameraPosition();
+      };
+      const endDrag = () => { threeState.isDragging = false; };
+
+      domEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      domEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      domEl.addEventListener('touchend', endDrag);
+
+      window.addEventListener('resize', () => {
+        if (!container || !threeState.renderer || !threeState.camera) return;
+        threeState.camera.aspect = container.clientWidth / container.clientHeight;
+        threeState.camera.updateProjectionMatrix();
+        threeState.renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      buildScenarioHotspots();
+      animateThreeLoop();
+    }
+
+    function updateCameraPosition() {
+      if (!threeState.camera) return;
+      const { theta, phi, radius } = threeState.camAngle;
+      threeState.camera.position.set(
+        radius * Math.sin(theta) * Math.cos(phi),
+        1.1 + radius * Math.sin(phi),
+        radius * Math.cos(theta) * Math.cos(phi)
+      );
+      threeState.camera.lookAt(0, 1.1, -1.2);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'hazard') {
+        threeState.camAngle = { theta: -0.35, phi: 0.28, radius: 3.8 };
+      } else {
+        threeState.camAngle = { theta: 0, phi: 0.35, radius: 6.2 };
+      }
+      updateCameraPosition();
+    }
+
+    function buildScenarioHotspots() {
+      const scen = simScenarios[appState.sim.scenarioKey];
+      const layer = document.getElementById('sim-hotspots-layer');
+      layer.innerHTML = '';
+
+      threeState.hotspotMeshes.forEach((m) => threeState.scene && threeState.scene.remove(m));
+      threeState.hotspotMeshes = [];
+
+      scen.hotspots.forEach((hs) => {
+        if (threeState.scene) {
+          const sphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.18, 16, 16),
+            new THREE.MeshStandardMaterial({
+              color: 0xff9f0a,
+              emissive: 0xf0573a,
+              emissiveIntensity: 0.7
+            })
+          );
+          sphere.position.set(hs.pos[0], hs.pos[1], hs.pos[2]);
+          sphere.userData = { hotspot: hs };
+          threeState.scene.add(sphere);
+          threeState.hotspotMeshes.push(sphere);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `hs-badge-${hs.id}`;
+        btn.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 border-2 border-[#141414] bg-[#FFF8EC] hover:bg-[#FFE08A] text-[#141414] px-2 py-0.5 text-[10px] sm:text-xs font-extrabold shadow-[3px_3px_0_#141414] whitespace-nowrap cursor-pointer';
+        btn.textContent = `! ${hs.label}`;
+        btn.onclick = () => inspectHotspot(hs);
+        layer.appendChild(btn);
+      });
+
+      document.getElementById('sim-inspected-counter').textContent =
+        `Đã soi: ${appState.sim.inspectedHotspots.size}/${scen.hotspots.length} điểm`;
+    }
+
+    function inspectHotspot(hs) {
+      const scen = simScenarios[appState.sim.scenarioKey];
+      if (!appState.sim.inspectedHotspots.has(hs.id)) {
+        appState.sim.inspectedHotspots.add(hs.id);
+        appState.sim.score += hs.points;
+        document.getElementById('sim-score-pill').textContent = `Điểm xác thực: ${appState.sim.score} điểm`;
+        addAuditLog(`SOI_ĐIỂM_NÓNG_3D: ${hs.id} (+${hs.points} điểm)`);
+      }
+      const badge = document.getElementById(`hs-badge-${hs.id}`);
+      if (badge) {
+        badge.classList.remove('bg-[#FFF8EC]');
+        badge.classList.add('bg-[#1FB57E]', 'text-white');
+        badge.textContent = `✓ ${hs.label}`;
+      }
+      const infoBox = document.getElementById('sim-hotspot-info');
+      infoBox.classList.remove('hidden');
+      infoBox.innerHTML = `<span class="h24-mono text-[#17694A] uppercase block mb-0.5">✓ Đã phân tích mối nguy (+${hs.points} điểm):</span>${hs.detail}`;
+      document.getElementById('sim-inspected-counter').textContent =
+        `Đã soi: ${appState.sim.inspectedHotspots.size}/${scen.hotspots.length} điểm`;
+    }
+
+    function animateThreeLoop() {
+      requestAnimationFrame(animateThreeLoop);
+      if (!threeState.renderer || !threeState.scene || !threeState.camera) return;
+
+      const t = performance.now() * 0.001;
+      if (threeState.smokeMesh) {
+        threeState.smokeMesh.position.y = 1.2 + Math.sin(t * 2.5) * 0.14;
+        threeState.smokeMesh.rotation.y = t * 0.7;
+        const targetS = (threeState.animMode === 'clear' || threeState.animMode === 'extinguish') ? 0.02 : 1.05;
+        threeState.smokeMesh.scale.lerp(new THREE.Vector3(targetS, targetS, targetS), 0.08);
+      }
+      if (threeState.sparkLight) {
+        threeState.sparkLight.intensity =
+          threeState.animMode === 'arc' ? 4.5 + Math.sin(t * 30) * 3 :
+          (threeState.animMode === 'clear' || threeState.animMode === 'extinguish') ? 0 :
+          1.4 + Math.sin(t * 10) * 0.6;
+      }
+
+      const container = document.getElementById('sim-canvas-container');
+      if (container) {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        threeState.hotspotMeshes.forEach((mesh) => {
+          const hs = mesh.userData.hotspot;
+          const btn = document.getElementById(`hs-badge-${hs.id}`);
+          if (!btn) return;
+          const v = mesh.position.clone().project(threeState.camera);
+          const x = (v.x * 0.5 + 0.5) * w;
+          const y = (-v.y * 0.5 + 0.5) * h - 22;
+          btn.style.left = `${x}px`;
+          btn.style.top = `${y}px`;
+          btn.style.display = v.z < 1 ? 'block' : 'none';
+        });
+      }
+
+      threeState.renderer.render(threeState.scene, threeState.camera);
+    }
+
+    function loadScenario(key) {
+      appState.sim.scenarioKey = key;
+      appState.sim.step = 1;
+      appState.sim.inspectedHotspots.clear();
+      threeState.animMode = 'smoke';
+
+      document.getElementById('scen-btn-classroom').classList.toggle('bg-[#FF9F0A]', key === 'classroom');
+      document.getElementById('scen-btn-classroom').classList.toggle('bg-white', key !== 'classroom');
+      document.getElementById('scen-btn-lab').classList.toggle('bg-[#FF9F0A]', key === 'lab');
+      document.getElementById('scen-btn-lab').classList.toggle('bg-white', key !== 'lab');
+
+      document.getElementById('sim-scene-label').textContent = simScenarios[key].title;
+      document.getElementById('sim-hotspot-info').classList.add('hidden');
+      document.getElementById('sim-feedback-box').classList.add('hidden');
+
+      buildScenarioHotspots();
+      renderSimulationStep();
+    }
+
+    function resetCurrentScenario() {
+      loadScenario(appState.sim.scenarioKey);
+      showToast('Đã đặt lại kịch bản mô phỏng 3D.');
+    }
+
+    function renderSimulationStep() {
+      const scen = simScenarios[appState.sim.scenarioKey];
+      const stepData = scen.steps[appState.sim.step];
+      if (!stepData) return;
+
+      document.getElementById('sim-step-badge').textContent = stepData.badge;
+      document.getElementById('sim-briefing-title').textContent = stepData.title;
+      document.getElementById('sim-briefing-desc').textContent = stepData.desc;
+
+      const wrap = document.getElementById('sim-choices-container');
+      wrap.innerHTML = stepData.choices.map((ch, idx) => `
+        <button type="button" onclick="handleSimChoice(${idx})" class="w-full text-left border-[2.5px] border-[#141414] bg-white hover:bg-[#FFE08A] p-3 text-xs sm:text-[13px] font-extrabold shadow-[3px_3px_0_#141414] transition-transform hover:-translate-y-0.5 cursor-pointer">
+          ${ch.label}
+        </button>
+      `).join('');
+    }
+
+    function handleSimChoice(choiceIdx) {
+      const scen = simScenarios[appState.sim.scenarioKey];
+      const stepData = scen.steps[appState.sim.step];
+      const choice = stepData.choices[choiceIdx];
+      if (!choice) return;
+
+      threeState.animMode = choice.anim;
+      appState.sim.score = Math.max(0, appState.sim.score + choice.delta);
+      document.getElementById('sim-score-pill').textContent = `Điểm xác thực: ${appState.sim.score} điểm`;
+
+      const fbBox = document.getElementById('sim-feedback-box');
+      const fbStatus = document.getElementById('sim-feedback-status');
+      const fbText = document.getElementById('sim-feedback-text');
+      const nextWrap = document.getElementById('sim-next-action-wrap');
+
+      fbBox.classList.remove('hidden', 'bg-[#EEF3E4]', 'bg-[#FDE5E0]', 'bg-[#FFE08A]');
+      if (choice.outcome === 'safe') {
+        fbBox.classList.add('bg-[#EEF3E4]');
+        fbStatus.textContent = `✓ XỬ LÝ CHUẨN XÁC (+${choice.delta} điểm)`;
+        fbStatus.className = 'h24-mono text-xs font-extrabold uppercase text-[#17694A]';
+      } else if (choice.outcome === 'danger') {
+        fbBox.classList.add('bg-[#FDE5E0]');
+        fbStatus.textContent = `⚠ CẢNH BÁO NGUY HIỂM (${choice.delta} điểm)`;
+        fbStatus.className = 'h24-mono text-xs font-extrabold uppercase text-[#C2410C]';
+      } else {
+        fbBox.classList.add('bg-[#FFE08A]');
+        fbStatus.textContent = `! CẦN CẢI THIỆN (${choice.delta >= 0 ? '+' : ''}${choice.delta} điểm)`;
+        fbStatus.className = 'h24-mono text-xs font-extrabold uppercase text-[#141414]';
+      }
+
+      fbText.textContent = choice.feedback;
+      addAuditLog(`XÁC_THỰC_TÌNH_HUỐNG_3D: ${appState.sim.scenarioKey} bước=${appState.sim.step} thay_đổi=${choice.delta}`);
+
+      if (choice.nextStep) {
+        nextWrap.innerHTML = `
+          <button type="button" onclick="advanceSimStep(${choice.nextStep})" class="h24-cta flex items-stretch bg-[#141414] cursor-pointer">
+            <span class="grid w-8 place-items-center bg-[#FF9F0A] text-sm font-black text-[#141414]">→</span>
+            <span class="px-3.5 py-2 text-xs font-extrabold text-white">Tiếp tục Bước ${choice.nextStep}</span>
+          </button>
+        `;
+      } else {
+        appState.sim.completedScenarios[appState.sim.scenarioKey] = true;
+        updateIndividualReport();
+        enqueueGoogleSync('simulation_run', {
+          scenario: appState.sim.scenarioKey,
+          score: appState.sim.score
+        });
+        nextWrap.innerHTML = `
+          <a href="#report-section" class="h24-cta flex items-stretch bg-[#141414]">
+            <span class="grid w-8 place-items-center bg-[#7CC243] text-sm font-black text-[#141414]">✓</span>
+            <span class="px-3.5 py-2 text-xs font-extrabold text-white">Hoàn thành · Xem Báo Cáo Cá Nhân</span>
+          </a>
+        `;
+      }
+    }
+
+    function advanceSimStep(nextStep) {
+      appState.sim.step = nextStep;
+      document.getElementById('sim-feedback-box').classList.add('hidden');
+      renderSimulationStep();
+    }
+
+    // =========================================================================
+    // 5. PHÂN HỆ ĐÁNH GIÁ (KHẢO SÁT TRƯỚC/SAU & NHẬN DIỆN SƠ ĐỒ)
+    // =========================================================================
+    function initLikertButtons() {
+      document.querySelectorAll('[data-likert]').forEach((container) => {
+        const fieldName = container.getAttribute('data-likert');
+        container.innerHTML = [1, 2, 3, 4, 5].map((val) => `
+          <label class="flex flex-col items-center justify-center border-2 border-[#141414] bg-white hover:bg-[#FFE08A] py-2 cursor-pointer font-extrabold text-xs">
+            <input type="radio" name="${fieldName}" value="${val}" required class="mb-1 accent-[#141414]" />
+            <span>Mức ${val}</span>
+          </label>
+        `).join('');
+      });
+    }
+
+    function switchAssessmentTab(tabKey) {
+      ['pre', 'test', 'post'].forEach((k) => {
+        const btn = document.getElementById(`assess-tab-${k}`);
+        const panel = document.getElementById(`assess-panel-${k}`);
+        const active = k === tabKey;
+        btn.classList.toggle('bg-[#141414]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-[#141414]', !active);
+        panel.classList.toggle('hidden', !active);
+      });
+    }
+
+    const diagramDescriptions = {
+      exit: '✓ Nguy cơ 1: Thùng hàng chặn kín lối thoát hiểm — Vi phạm quy chuẩn an toàn phòng cháy chữa cháy.',
+      outlet: '✓ Nguy cơ 2: Ổ cắm điện quá tải đặt ngay cạnh vũng nước tràn — Nguy cơ chập điện & điện giật.',
+      chemical: '✓ Nguy cơ 3: Bình hóa chất mở nắp & ngọn lửa đèn cồn đặt sát chồng giấy dễ cháy.',
+      curtain: '✓ Nguy cơ 4: Rèm cửa vải buông sát tủ điện — Dễ bắt lửa khi phát sinh tia lửa điện.'
+    };
+
+    function spotDiagramHazard(hazardKey) {
+      if (!appState.assessment.diagramHazardsFound.has(hazardKey)) {
+        appState.assessment.diagramHazardsFound.add(hazardKey);
+        const circle = document.getElementById(`mark-${hazardKey}`);
+        if (circle) circle.setAttribute('opacity', '1');
+        showToast('Đã nhận diện chính xác 1 mối nguy trên sơ đồ!');
+      }
+      const foundCount = appState.assessment.diagramHazardsFound.size;
+      document.getElementById('hotspot-found-badge').textContent = `Đã tìm thấy: ${foundCount}/4 nguy cơ`;
+
+      const list = document.getElementById('diagram-feedback-list');
+      list.innerHTML = Array.from(appState.assessment.diagramHazardsFound).map((k) => `
+        <div class="bg-[#EEF3E4] border border-[#141414] px-2.5 py-1.5 text-[#17694A]">${diagramDescriptions[k]}</div>
+      `).join('');
+
+      updateIndividualReport();
+    }
+
+    document.getElementById('pre-survey-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      appState.assessment.pre = {
+        fire: Number(fd.get('pre_fire')),
+        electric: Number(fd.get('pre_electric')),
+        lab: Number(fd.get('pre_lab'))
+      };
+      updateIndividualReport();
+      enqueueGoogleSync('pre_survey', appState.assessment.pre);
+      addAuditLog(`GỬI_KHẢO_SÁT_ĐẦU_VÀO: phiên=${appState.sessionId}`);
+      showToast('Đã lưu Khảo sát Đầu vào! Chuyển sang Kiểm tra & Sơ đồ Nguy cơ.');
+      switchAssessmentTab('test');
+    });
+
+    document.getElementById('knowledge-test-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let mcqPoints = 0;
+      if (fd.get('q1') === 'correct') mcqPoints++;
+      if (fd.get('q2') === 'correct') mcqPoints++;
+      if (fd.get('q3') === 'correct') mcqPoints++;
+
+      appState.assessment.testScore = mcqPoints;
+      appState.assessment.testSubmitted = true;
+      updateIndividualReport();
+      enqueueGoogleSync('assessment', {
+        diagramFound: appState.assessment.diagramHazardsFound.size,
+        mcqScore: mcqPoints
+      });
+      addAuditLog(`CHẤM_ĐIỂM_KIỂM_TRA: phiên=${appState.sessionId} tổng=${appState.assessment.diagramHazardsFound.size + mcqPoints}/7`);
+      showToast(`Đã chấm điểm: ${appState.assessment.diagramHazardsFound.size + mcqPoints}/7 điểm! Tiếp tục Khảo sát sau.`);
+      switchAssessmentTab('post');
+    });
+
+    document.getElementById('post-survey-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      appState.assessment.post = {
+        fire: Number(fd.get('post_fire')),
+        electric: Number(fd.get('post_electric')),
+        lab: Number(fd.get('post_lab'))
+      };
+      updateIndividualReport();
+      enqueueGoogleSync('post_survey', appState.assessment.post);
+      addAuditLog(`GỬI_KHẢO_SÁT_SAU: phiên=${appState.sessionId}`);
+      showToast('Hoàn tất đánh giá! Báo cáo năng lực cá nhân đã được cập nhật.');
+      document.getElementById('report-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // =========================================================================
+    // 6. BÁO CÁO CÁ NHÂN, XUẤT FILE CSV & ĐỒNG BỘ GOOGLE SHEETS
+    // =========================================================================
+    function updateIndividualReport() {
+      const simScore = appState.sim.score;
+      const completedCount = Object.keys(appState.sim.completedScenarios).length;
+      document.getElementById('rep-3d-score').textContent = `${simScore} / 200`;
+      document.getElementById('rep-3d-status').textContent =
+        completedCount > 0 ? `Đã hoàn thành ${completedCount}/2 kịch bản 3D` : 'Chưa hoàn thành kịch bản';
+
+      const diagramPts = appState.assessment.diagramHazardsFound.size;
+      const mcqPts = appState.assessment.testScore;
+      const totalTest = diagramPts + mcqPts;
+      document.getElementById('rep-test-score').textContent = `${totalTest} / 7`;
+      document.getElementById('rep-test-status').textContent = `${diagramPts}/4 điểm sơ đồ + ${mcqPts}/3 trắc nghiệm`;
+
+      const preVals = Object.values(appState.assessment.pre);
+      const postVals = Object.values(appState.assessment.post);
+      if (preVals.length === 3 && postVals.length === 3) {
+        const preAvg = preVals.reduce((a, b) => a + b, 0) / 3;
+        const postAvg = postVals.reduce((a, b) => a + b, 0) / 3;
+        const delta = (postAvg - preAvg).toFixed(2);
+        document.getElementById('rep-delta-score').textContent = `${Number(delta) >= 0 ? '+' : ''}${delta} điểm`;
+        document.getElementById('rep-delta-status').textContent = `TB Trước: ${preAvg.toFixed(1)} → Sau: ${postAvg.toFixed(1)}`;
+      }
+
+      const rankEl = document.getElementById('rep-rank-label');
+      if (simScore >= 80 && totalTest >= 6) {
+        rankEl.textContent = 'Đại Sứ An Toàn';
+      } else if (simScore > 0 || totalTest > 0) {
+        rankEl.textContent = 'Đang Luyện Tập';
+      } else {
+        rankEl.textContent = 'Đang Khởi Động';
+      }
+
+      document.getElementById('adm-stat-3d').textContent = `${simScore} điểm`;
+      document.getElementById('adm-stat-test').textContent = `${totalTest} / 7`;
+      document.getElementById('adm-stat-queue').textContent = String(appState.syncQueue.length);
+    }
+
+    function enqueueGoogleSync(sourceType, payload) {
+      appState.syncQueue.unshift({
+        id: 'ĐB-' + Math.floor(10000 + Math.random() * 90000),
+        timestamp: new Date().toISOString(),
+        sessionId: appState.sessionId,
+        grade: appState.grade,
+        sourceType,
+        payload,
+        status: 'CHỜ_ĐỒNG_BỘ_SHEETS'
+      });
+      updateIndividualReport();
+      renderAdminSyncQueue();
+    }
+
+    function syncCurrentSessionToGoogle() {
+      enqueueGoogleSync('manual_report_sync', {
+        simScore: appState.sim.score,
+        testScore: appState.assessment.diagramHazardsFound.size + appState.assessment.testScore
+      });
+      document.getElementById('sync-status-indicator').textContent = '● Đã đồng bộ phiên ' + appState.sessionId;
+      showToast(`Đã đẩy dữ liệu phiên ${appState.sessionId} vào hàng đợi Google Sheets!`);
+    }
+
+    function exportStudentReportCSV() {
+      const totalTest = appState.assessment.diagramHazardsFound.size + appState.assessment.testScore;
+      const rows = [
+        ['Ma_Phien', 'Cap_Hoc', 'Diem_Mo_Phong_3D', 'Diem_Nhan_Dien_Va_Kiem_Tra', 'Thoi_Gian_Xuat'],
+        [appState.sessionId, appState.grade, String(appState.sim.score), `${totalTest}/7`, new Date().toISOString()]
+      ];
+      const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `SAFE_CHOICE_BaoCao_${appState.sessionId}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Đã tải xuống Báo cáo Cá nhân (.CSV)!');
+    }
+
+    document.getElementById('school-hazard-report-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      enqueueGoogleSync('school_hazard_report', {
+        location: String(fd.get('location')),
+        category: String(fd.get('category')),
+        description: String(fd.get('description'))
+      });
+      addAuditLog(`PHẢN_ÁNH_NGUY_CƠ: phiên=${appState.sessionId} loại=${fd.get('category')}`);
+      e.target.reset();
+      showToast('Đã gửi phản ánh ẩn danh & đưa vào hàng đợi Google Sheets!');
+    });
+
+    // =========================================================================
+    // 7. CỔNG QUẢN TRỊ VIÊN & HỘP THOẠI
+    // =========================================================================
+    document.getElementById('open-admin-btn').addEventListener('click', openAdminPortal);
+
+    function openAdminPortal() {
+      document.getElementById('admin-modal').classList.remove('hidden');
+      renderAdminSyncQueue();
+      renderAdminAuditLogs();
+    }
+
+    function closeAdminPortal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-input').value.trim();
+      const pass = document.getElementById('admin-pass-input').value;
+      if (email === 'admin@safechoice.edu.vn' && pass === 'SafeChoice@2026') {
+        appState.isAdminAuthenticated = true;
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-workspace-view').classList.remove('hidden');
+        document.getElementById('admin-nav-label').textContent = 'Quản trị (Trực tuyến)';
+        addAuditLog(`ĐĂNG_NHẬP_QUẢN_TRỊ_THÀNH_CÔNG: ${email}`);
+        showToast('Đăng nhập Cổng Quản trị SAFE CHOICE thành công!');
+      } else {
+        addAuditLog(`ĐĂNG_NHẬP_QUẢN_TRỊ_THẤT_BẠI: Sai mật khẩu cho ${email}`);
+        showToast('Sai thông tin xác thực quản trị!');
+      }
+    });
+
+    function logoutAdmin() {
+      appState.isAdminAuthenticated = false;
+      document.getElementById('admin-workspace-view').classList.add('hidden');
+      document.getElementById('admin-login-view').classList.remove('hidden');
+      document.getElementById('admin-nav-label').textContent = 'Quản trị';
+      addAuditLog('ĐĂNG_XUẤT_QUẢN_TRỊ: Đã đóng phiên làm việc');
+    }
+
+    function switchAdminTab(tab) {
+      ['analytics', 'content', 'sync', 'audit'].forEach((k) => {
+        const btn = document.getElementById(`adm-tab-${k}`);
+        const panel = document.getElementById(`adm-panel-${k}`);
+        const active = k === tab;
+        btn.classList.toggle('bg-[#141414]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-[#141414]', !active);
+        panel.classList.toggle('hidden', !active);
+      });
+    }
+
+    document.getElementById('admin-add-checklist-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cat = document.getElementById('adm-new-cat').value;
+      const text = document.getElementById('adm-new-step-text').value.trim();
+      if (!text) return;
+      exploreCatalog[cat].checklist.push(text);
+      if (appState.activeExploreCat === cat) renderExploreChecklist();
+      document.getElementById('adm-new-step-text').value = '';
+      addAuditLog(`CẬP_NHẬT_NỘI_DUNG: Đã thêm bước kiểm tra vào nhóm [${cat}]`);
+      showToast('Đã thêm bước hành động mới vào mục KHÁM PHÁ!');
+    });
+
+    function renderAdminSyncQueue() {
+      const wrap = document.getElementById('adm-sync-list');
+      if (appState.syncQueue.length === 0) {
+        wrap.innerHTML = '<p class="text-slate-500 italic">Chưa có bản ghi nào được đẩy vào hàng đợi.</p>';
+        return;
+      }
+      wrap.innerHTML = appState.syncQueue.map((item) => `
+        <div class="border border-[#141414] bg-[#FFF8EC] p-2">
+          <div class="flex justify-between font-extrabold">
+            <span>${item.id} · ${item.sourceType} (${item.sessionId})</span>
+            <span class="text-[#17694A]">${item.status}</span>
+          </div>
+          <pre class="h24-mono text-[10px] text-slate-700 mt-1 overflow-x-auto">${JSON.stringify(item.payload)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function flushSyncQueue() {
+      appState.syncQueue.forEach((item) => { item.status = 'ĐÃ_ĐỒNG_BỘ_GOOGLE_SHEETS'; });
+      renderAdminSyncQueue();
+      addAuditLog(`ĐỒNG_BỘ_GOOGLE_SHEETS: Đã gửi ${appState.syncQueue.length} bản ghi`);
+      showToast('Đã đồng bộ toàn bộ bản ghi sang Google Sheets!');
+    }
+
+    function renderAdminAuditLogs() {
+      const wrap = document.getElementById('adm-audit-list');
+      if (!wrap) return;
+      wrap.innerHTML = appState.auditLogs.map((line) => `<div>${line}</div>`).join('');
+    }
+
+    function openInfoModal(title, body) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('tid-modal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('tid-modal').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('tid-toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3400);
+    }
+
+    // Các từ khóa chủ đề ở chân trang
+    const seoTopics = [
+      'An toàn học đường', 'Phòng cháy chữa cháy PCCC', 'Kỹ năng thoát hiểm',
+      'An toàn điện lớp học', 'An toàn phòng thí nghiệm', 'Mô phỏng 3D tương tác',
+      'Thông tư 18/2023/TT-BGDĐT', 'An toàn không gian mạng', 'Sơ cấp cứu học đường'
+    ];
+    document.getElementById('seo-tags-list').innerHTML = seoTopics.map((tag) => `
+      <li><a href="#explore-section" class="inline-block border-2 border-[#2E1B0E] bg-[#6E4526] px-2.5 py-1 text-xs font-bold text-[#FFF1D6] hover:bg-[#FF9F0A] hover:text-[#141414] transition-colors">${tag}</a></li>
+    `).join('');
+
+    // Khởi tạo toàn bộ các phân hệ khi tải trang
+    window.addEventListener('load', () => {
+      updateSessionUI();
+      selectExploreCategory('fire');
+      initLikertButtons();
+      initThreeEngine();
+      renderSimulationStep();
+      updateIndividualReport();
+    });
+  </script>
+</body>
+</html>
