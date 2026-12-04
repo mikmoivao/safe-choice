@@ -94,7 +94,7 @@
     return items;
   }
 
-  // Lắng nghe bấm nút trên toàn trang (bắt đủ cả 4 nút gửi dữ liệu)
+  // Bắt sự kiện ở pha CAPTURE (tham số true ở cuối) để lấy dữ liệu TRƯỚC khi giao diện xóa trắng form
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('button');
     if (!btn) return;
@@ -123,7 +123,7 @@
         survey_type: 'POST',
         ...survey
       });
-    } else if (/Gửi Phản Ánh Ẩn Danh/i.test(btnLabel)) {
+    } else if (/Gửi Phản Ánh|Đồng Bộ Google Sheets/i.test(btnLabel)) {
       let card = btn.parentElement;
       while (card && card !== document.body && card.querySelectorAll('input, textarea').length < 2) {
         card = card.parentElement;
@@ -136,7 +136,7 @@
       const typeVal = selectEl ? (selectEl.options[selectEl.selectedIndex]?.text || selectEl.value) : '';
       const descVal = inputs[1] ? inputs[1].value.trim() : '';
 
-      console.log('[SAFE CHOICE] Dữ liệu Report chuẩn bị gửi:', { locationVal, typeVal, descVal });
+      console.log('[SAFE CHOICE] Bắt được dữ liệu Report:', { locationVal, typeVal, descVal });
 
       if (locationVal || descVal) {
         sendPayload({
@@ -147,7 +147,7 @@
         });
       }
     }
-  });
+  }, true);
 
   window.addEventListener('load', function () {
     setTimeout(() => {
