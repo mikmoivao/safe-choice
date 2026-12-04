@@ -2764,7 +2764,58 @@
       initThreeEngine();
       renderSimulationStep();
       updateIndividualReport();
+      window.addEventListener('safechoice:stats-loaded', (event) => {
+        const s = event.detail;
+        if (!s) return;
+
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        setText('stat-total', `${s.total} học sinh`);
+        setText('stat-grades', `Khối 10: ${s.grades[10]} | Khối 11: ${s.grades[11]} | Khối 12: ${s.grades[12]}`);
+        setText('stat-safe-rate', `${s.safeRates.overall}%`);
+        setText('stat-scenarios', `TH1: ${s.safeRates.s1}% • TH2: ${s.safeRates.s2}% • TH3: ${s.safeRates.s3}%`);
+        setText('stat-likert-avg', `${s.likertAvg.toFixed(2)} / 5.0`);
+
+        if (typeof window.renderVerifiedMetrics === 'function') {
+          window.renderVerifiedMetrics({
+            sourceCite: 'Google Form / Sheets CSV',
+            kpis: [
+              {
+                label: 'Tổng khảo sát',
+                value: `${s.total}`,
+                sub: `K10:${s.grades[10]} · K11:${s.grades[11]} · K12:${s.grades[12]}`
+              },
+              {
+                label: 'An toàn TB',
+                value: `${s.safeRates.overall}%`,
+                sub: `Điểm Likert TB: ${s.likertAvg.toFixed(2)}/5.0`
+              }
+            ],
+            bars: [
+              {
+                label: 'Tình huống 1 (Phương án A)',
+                displayValue: `${s.safeRates.s1}%`,
+                percent: s.safeRates.s1
+              },
+              {
+                label: 'Tình huống 2 (Phương án A)',
+                displayValue: `${s.safeRates.s2}%`,
+                percent: s.safeRates.s2
+              },
+              {
+                label: 'Tình huống 3 (Phương án A)',
+                displayValue: `${s.safeRates.s3}%`,
+                percent: s.safeRates.s3
+              }
+            ]
+          });
+        }
+      });
     });
   </script>
+  <script src="./form-stats-loader.js"></script>
 </body>
 </html>
