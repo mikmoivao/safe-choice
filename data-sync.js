@@ -14,7 +14,7 @@
   }
 
   async function sendPayload(payload) {
-    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('DÁN_LINK_WEB_APP')) {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('DÁN_LẠI_LINK')) {
       console.warn('[SAFE CHOICE] Chưa dán Web App URL vào data-sync.js');
       return;
     }
@@ -32,7 +32,6 @@
     }
   }
 
-  // Đọc điểm Likert đang được chọn trong khung khảo sát hiển thị trên màn hình
   function collectSurveyData(container) {
     const checkedRadios = Array.from(container.querySelectorAll('input[type="radio"]:checked'));
     const scores = checkedRadios.map((r, idx) => {
@@ -52,12 +51,10 @@
     };
   }
 
-  // Đọc kết quả sơ đồ nguy cơ và 3 câu trắc nghiệm
   function collectAssessmentItems(container) {
     const items = [];
     const text = container.innerText || '';
 
-    // 1. Trạng thái sơ đồ nguy cơ (VD: "Đã tìm thấy: 4/4 nguy cơ")
     const hazardMatch = text.match(/Đã tìm thấy:\s*(\d+\s*\/\s*\d+)/i);
     const hazardSummary = hazardMatch ? hazardMatch[1].replace(/\s+/g, '') : '0/4';
     items.push({
@@ -66,12 +63,10 @@
       is_correct: hazardSummary === '4/4'
     });
 
-    // 2. Đáp án 3 câu tình huống trắc nghiệm
     const questionCards = Array.from(container.querySelectorAll('div')).filter(el =>
       /^Câu\s*[1-3]\s*:/i.test((el.innerText || '').trim()) && el.querySelectorAll('input[type="radio"]').length >= 2
     );
 
-    // Lọc lấy thẻ bao trực tiếp từng câu hỏi
     const uniqueCards = questionCards.filter(card =>
       !questionCards.some(other => other !== card && other.contains(card))
     );
@@ -99,7 +94,7 @@
     return items;
   }
 
-  // Lắng nghe click toàn trang để bắt đúng 3 nút nộp bài
+  // Lắng nghe bấm nút trên toàn trang (bắt đủ cả 4 nút gửi dữ liệu)
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('button');
     if (!btn) return;
@@ -128,10 +123,26 @@
         survey_type: 'POST',
         ...survey
       });
+    } else if (/Gửi Phản Ánh Ẩn Danh/i.test(btnLabel)) {
+      const card = btn.closest('div[class]')?.parentElement || document.body;
+      const inputs = card.querySelectorAll('input[type="text"], textarea');
+      const selectEl = card.querySelector('select');
+
+      const locationVal = inputs[0] ? inputs[0].value.trim() : '';
+      const typeVal = selectEl ? (selectEl.options[selectEl.selectedIndex]?.text || selectEl.value) : '';
+      const descVal = inputs[1] ? inputs[1].value.trim() : '';
+
+      if (locationVal || descVal) {
+        sendPayload({
+          action: 'submit_report',
+          location: locationVal,
+          hazard_type: typeVal,
+          description: descVal
+        });
+      }
     }
   });
 
-  // Ghi nhận người tham gia vào tab Participants khi tải xong trang
   window.addEventListener('load', function () {
     setTimeout(() => {
       sendPayload({ action: 'init_session', grade: 'THPT' });
