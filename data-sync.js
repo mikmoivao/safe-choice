@@ -124,13 +124,20 @@
         ...survey
       });
     } else if (/Gửi Phản Ánh Ẩn Danh/i.test(btnLabel)) {
-      const card = btn.closest('div[class]')?.parentElement || document.body;
-      const inputs = card.querySelectorAll('input[type="text"], textarea');
-      const selectEl = card.querySelector('select');
+      // Leo lên các thẻ cha cho tới khi tìm thấy khung chứa cả ô nhập liệu (input/textarea)
+      let card = btn.parentElement;
+      while (card && card !== document.body && card.querySelectorAll('input, textarea').length < 2) {
+        card = card.parentElement;
+      }
+      const scope = card || document.body;
+      const inputs = scope.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]), textarea');
+      const selectEl = scope.querySelector('select');
 
       const locationVal = inputs[0] ? inputs[0].value.trim() : '';
       const typeVal = selectEl ? (selectEl.options[selectEl.selectedIndex]?.text || selectEl.value) : '';
       const descVal = inputs[1] ? inputs[1].value.trim() : '';
+
+      console.log('[SAFE CHOICE] Dữ liệu Report chuẩn bị gửi:', { locationVal, typeVal, descVal });
 
       if (locationVal || descVal) {
         sendPayload({
@@ -141,11 +148,3 @@
         });
       }
     }
-  });
-
-  window.addEventListener('load', function () {
-    setTimeout(() => {
-      sendPayload({ action: 'init_session', grade: 'THPT' });
-    }, 1000);
-  });
-})();
